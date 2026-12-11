@@ -4,6 +4,28 @@ Chi Rho Studio is a portable church presentation application for Scripture,
 hymns, Media, Service Plans, in-room presentations, and OBS Browser Source
 output.
 
+## Download Chi Rho Studio
+
+### [Download for Windows (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.1/CRS-portable-windows64-5d922fe22785820f13cb318ae202f9aae03333c8.zip)
+
+**Version 0.16.0-b.1 -- Initial public beta -- 240 MB**
+
+No Python installation is required. Extract the complete ZIP before
+running `ChiRhoStudio.exe`.
+
+See [Quick Start](help/QUICK_START.md) for download verification,
+installation and first launch.
+
+### Required Windows runtime
+
+Microsoft Visual C++ v14 x64 Redistributable, version 14.44.35211.0
+or newer, must be installed.
+
+- [Download Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe)
+- [Microsoft Redistributable information](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
+
+## Documentation
+
 - [Quick Start](help/QUICK_START.md) for Windows setup and a first rehearsal.
 - [Contents](help/README.md) for the offline help topics.
 - [Public changelog](CHANGELOG.md) for this beta's features and limits.
