@@ -1,0 +1,6 @@
+# Chi Rho Studio pastor Bible reference import example
+# List one passage per line. Add * after the Opening Passage.
+
+Psalm 23*
+John 3:16
+Romans 8:28-30

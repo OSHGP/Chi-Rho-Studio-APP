@@ -1,0 +1,10 @@
+{
+  "lines": [
+    "Media Details prepares the starting destination, layer defaults, period and Controller layout.",
+    "In Controls, single-click a branch to expand/collapse; double-click or Enter to browse into it.",
+    "Single-click a stop selects it without changing the picture. Double-click or Enter activates it.",
+    "Controller Back and Home browse only. The Overview action changes the live diagram.",
+    "Checkboxes and dropdowns change the live scene. Saved settings and Bakes remain unchanged.",
+    "Remember Last View is owned by CRS and is independent for each queue occurrence and Function Button."
+  ]
+}

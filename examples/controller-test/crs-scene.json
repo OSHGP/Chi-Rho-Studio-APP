@@ -1,0 +1,53 @@
+{
+  "schema": "chi-rho-studio.scene",
+  "version": 1,
+  "package_id": "oshgp.controller.test",
+  "package_version": "0.1.0",
+  "suggested_name": "Controller Test",
+  "uses": [],
+  "controls": [
+    {
+      "type": "choice",
+      "id": "layout",
+      "label": "Controller layout",
+      "options": [
+        "All controls",
+        "Tree only",
+        "Buttons only"
+      ],
+      "default": "All controls"
+    },
+    {
+      "type": "choice",
+      "id": "start",
+      "label": "Starting destination",
+      "options": [
+        "overview",
+        "stop-a",
+        "stop-b",
+        "stop-c"
+      ],
+      "default": "overview"
+    },
+    {
+      "type": "checkbox",
+      "id": "cities",
+      "label": "Show cities initially",
+      "default": true
+    },
+    {
+      "type": "choice",
+      "id": "era",
+      "label": "Initial historical period",
+      "options": [
+        "early",
+        "late"
+      ],
+      "default": "early"
+    }
+  ],
+  "view_state": {
+    "version": 1,
+    "schema": "controller-demo-v1"
+  }
+}
