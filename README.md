@@ -10,9 +10,6 @@ output.
 
 **Version 0.16.0-b.1 -- Initial public beta -- 240 MB**
 
-No Python installation is required. Extract the complete ZIP before
-running `ChiRhoStudio.exe`.
-
 See [Quick Start](help/QUICK_START.md) for download verification,
 installation and first launch.
 
