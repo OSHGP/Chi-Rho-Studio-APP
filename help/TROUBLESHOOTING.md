@@ -7,7 +7,7 @@
 Confirm that you extracted the complete ZIP and that the required Microsoft
 Visual C++ x64 Redistributable is installed. Check that `_internal` and
 `cef_custom_html_runtime` sit beside `ChiRhoStudio.exe`. Re-verify a suspect
-download using [Getting Started](GETTING_STARTED.md#verify-the-windows-download).
+download using [Quick Start](QUICK_START.md#verify-the-windows-download).
 For a confirmed CEF permissions problem, the extracted sidecar includes
 `cef_custom_html_runtime/stage-windows/prepare_windows_runtime.ps1` for
 technical troubleshooting.

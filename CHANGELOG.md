@@ -33,4 +33,4 @@ decoding, embedded EXE icon resource parsing, visual artwork and rights
 assessment, and machine-code decompilation.
 
 See the [release assets and checksums](README.md#initial-public-beta) or
-[start here](help/GETTING_STARTED.md).
+[Quick Start](help/QUICK_START.md).

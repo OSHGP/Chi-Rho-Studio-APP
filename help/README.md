@@ -9,7 +9,7 @@ internet access.
 
 ## Contents
 
-1. [Getting Started](GETTING_STARTED.md) -- verify the download, launch CRS
+1. [Quick Start](QUICK_START.md) -- verify the download, launch CRS
    and rehearse your first item.
 2. [Service Queue](SERVICE_QUEUE.md) -- prepare the order of service and
    control what is live.

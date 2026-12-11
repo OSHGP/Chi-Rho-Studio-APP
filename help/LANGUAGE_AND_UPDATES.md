@@ -26,7 +26,7 @@ release page. Download updates from that page when they are available.
 Before updating, close CRS, back up your workspace and preserve the
 application and workspace settings described in
 [Workspaces and Service Plans](WORKSPACES_AND_SERVICE_PLANS.md#keep-your-workspace-safe).
-Use the [download verification](GETTING_STARTED.md#verify-the-windows-download)
+Use the [download verification](QUICK_START.md#verify-the-windows-download)
 steps on a new ZIP before launching it.
 
 [Online Wiki](https://github.com/OSHGP/Chi-Rho-Studio-APP/wiki) for language

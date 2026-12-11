@@ -4,7 +4,7 @@ Chi Rho Studio is a portable church presentation application for Scripture,
 hymns, Media, Service Plans, in-room presentations, and OBS Browser Source
 output.
 
-- [Start here](help/GETTING_STARTED.md) for Windows setup and a first rehearsal.
+- [Quick Start](help/QUICK_START.md) for Windows setup and a first rehearsal.
 - [Contents](help/README.md) for the offline help topics.
 - [Public changelog](CHANGELOG.md) for this beta's features and limits.
 - [About Chi Rho Studio](ABOUT.md) for project and content information.
