@@ -1,0 +1,178 @@
+{
+  "schema": "chi-rho-studio.scene",
+  "version": 1,
+  "uses": [
+    "theme.primary",
+    "theme.accent",
+    "theme.background",
+    "theme.card_background",
+    "theme.card_border",
+    "theme.text_primary",
+    "theme.text_secondary",
+    "theme.display_font_family"
+  ],
+  "controls": [
+    {
+      "type": "group",
+      "label": "Global Settings",
+      "controls": [
+        {
+          "id": "transition",
+          "type": "choice",
+          "label": "Transition",
+          "options": [
+            "Cut",
+            "Fade"
+          ],
+          "default": "Cut"
+        },
+        {
+          "id": "default_duration",
+          "type": "spinbox",
+          "label": "Default Duration",
+          "min": 1,
+          "max": 120,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "id": "loop",
+          "type": "checkbox",
+          "label": "Loop",
+          "default": true
+        },
+        {
+          "id": "music",
+          "type": "audio",
+          "label": "Music"
+        },
+        {
+          "id": "theme",
+          "type": "theme",
+          "label": "Theme",
+          "themes": [
+            {
+              "id": "default",
+              "label": "HTML Default"
+            }
+          ],
+          "allow_crs_themes": true,
+          "default": "html:default"
+        }
+      ]
+    },
+    {
+      "id": "slides",
+      "type": "repeatable",
+      "label": "Slides",
+      "item_label": "Slide",
+      "min_items": 1,
+      "max_items": 50,
+      "controls": [
+        {
+          "id": "enabled",
+          "type": "checkbox",
+          "label": "Enabled",
+          "default": true
+        },
+        {
+          "id": "type",
+          "type": "choice",
+          "label": "Type",
+          "options": [
+            "Text",
+            "Image"
+          ],
+          "default": "Text"
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "label": "Title",
+          "visible_when": {
+            "control": "type",
+            "equals": "Text"
+          },
+          "default": ""
+        },
+        {
+          "id": "title_underline",
+          "type": "checkbox",
+          "label": "Underline",
+          "visible_when": {
+            "control": "type",
+            "equals": "Text"
+          },
+          "default": true
+        },
+        {
+          "id": "text",
+          "type": "markdown",
+          "label": "Text",
+          "visible_when": {
+            "control": "type",
+            "equals": "Text"
+          },
+          "default": ""
+        },
+        {
+          "id": "body_alignment",
+          "type": "choice",
+          "label": "Text Alignment",
+          "presentation": "radio",
+          "options": [
+            "Left",
+            "Center",
+            "Right"
+          ],
+          "default": "Center",
+          "visible_when": {
+            "control": "type",
+            "equals": "Text"
+          }
+        },
+        {
+          "id": "background",
+          "type": "image",
+          "label": "Background Image",
+          "visible_when": {
+            "control": "type",
+            "equals": "Text"
+          }
+        },
+        {
+          "id": "image",
+          "type": "image",
+          "label": "Image",
+          "visible_when": {
+            "control": "type",
+            "equals": "Image"
+          }
+        },
+        {
+          "id": "override_duration",
+          "type": "checkbox",
+          "label": "Override Duration",
+          "default": false
+        },
+        {
+          "id": "duration",
+          "type": "spinbox",
+          "label": "Duration",
+          "min": 1,
+          "max": 120,
+          "step": 1,
+          "default": 5,
+          "visible_when": {
+            "control": "override_duration",
+            "equals": true
+          }
+        }
+      ],
+      "preview_focus": true,
+      "inherit_on_insert": [
+        "type"
+      ]
+    }
+  ]
+}

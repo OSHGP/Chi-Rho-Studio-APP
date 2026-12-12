@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "documents": [
+    {
+      "path": "PROJECT_ACKNOWLEDGMENTS.md",
+      "sha256": "b80fd61b150f49d16f5fcac86c15cfc2a2f1a949887d8eb02821f8682dae7678"
+    },
+    {
+      "path": "examples/MATERIALS-PERMISSIONS.md",
+      "source": "examples/MATERIALS-PERMISSIONS.md",
+      "sha256": "865df9e3b5e9408f0babe4fbd703999a255c40241a7db39f89385eb18856b280"
+    },
+    {
+      "path": "CEF/LICENSE-CEF.txt",
+      "source": "cef_custom_html_runtime/LICENSE-CEF.txt",
+      "sha256": "058c3827ffb827ff3edda471ae7e1bb1d1aa5931985f0126043ccd33409e792f"
+    },
+    {
+      "path": "CPython/Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "CPython/EXPAT-COPYING.txt",
+      "sha256": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534"
+    },
+    {
+      "path": "CPython/HACL-KREMLIN-NOTICE.txt",
+      "sha256": "6b7cb4bd5441f287eeb8b745073c11bc5d2974252bec3b6d8c101ff67f918a26"
+    },
+    {
+      "path": "CPython/HACL-MIT-NOTICE.txt",
+      "sha256": "998ce04fb8ad9dedb0bc1b44938f8c3dcf1089780fa105ce1c8c30fb5554d78c"
+    },
+    {
+      "path": "CPython/INCORPORATED-NOTICES.rst",
+      "sha256": "252a02e184352fe94346668944fc31f6721b37099694d14af5bbab246298ad6d"
+    },
+    {
+      "path": "Chromium/LICENSE",
+      "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b"
+    },
+    {
+      "path": "DirectXShaderCompiler/LICENSE.TXT",
+      "sha256": "27a49e35d1da96eba18fba54bc882667ff0ff8c0254f16f2b6e165d605ba7df8"
+    },
+    {
+      "path": "DirectXShaderCompiler/ThirdPartyNotices.txt",
+      "sha256": "19512a5d0a015ef16d167272c164da49a604614a786206212a80ad486ed0be6d"
+    },
+    {
+      "path": "FFmpeg/COPYING.LGPLv2.1",
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "path": "FFmpeg/LICENSE.md",
+      "sha256": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af"
+    },
+    {
+      "path": "MesaLLVM/LLVM-COPYRIGHT.regex",
+      "sha256": "0424e57d4303164dc59a8509c20dae0518b853692e5c2b0e98b11816fdbc97c7"
+    },
+    {
+      "path": "MesaLLVM/LLVM-LICENSE.TXT",
+      "sha256": "e3bc36440fc927c62d5cc24efeefe225a14d4e34ffeb0c92e430625cce9ee444"
+    },
+    {
+      "path": "MesaLLVM/LLVM-MD5-NOTICE.txt",
+      "sha256": "59a0d2fd71bea59e37b3284f962d2a5a7a0cb63290df174801a18212695b2130"
+    },
+    {
+      "path": "MesaLLVM/Mesa-Qt-Llvmpipe.txt",
+      "sha256": "ca4eeeb4f8adc83e5cbef7c0cf802b1321f7fce102a9d8f0af7014822085a108"
+    },
+    {
+      "path": "OpenSSL/LICENSE.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    {
+      "path": "Qt/GPL-3.0-only.txt",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "Qt/LGPL-3.0-only.txt",
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    {
+      "path": "Qt/libjpeg-copyright.txt",
+      "sha256": "e5b349c6a98d997a8d0f5fcfe5cc900b1f76bbc32743674c52a70981498748c0"
+    }
+  ]
+}

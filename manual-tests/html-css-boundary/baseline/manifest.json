@@ -1,0 +1,29 @@
+{
+  "format_version": 1,
+  "package_type": "background",
+  "id": "oshgp.html-css.boundary-baseline",
+  "name": "HTML CSS Boundary Baseline",
+  "version": "0.1.0",
+  "author": "OSHGP",
+  "description": "Static packaged raster and nested CSS baseline for resource-boundary checks.",
+  "render_mode": "html_css",
+  "stylesheet": "style.css",
+  "fragment": "fragment.html",
+  "theme_compatibility": "none",
+  "performance": {
+    "graphics_demand": "low"
+  },
+  "capabilities": {
+    "animation": false,
+    "static_mode": false,
+    "reduced_motion": false,
+    "theme_colors": false,
+    "intensity": false,
+    "automatic_dimming": false,
+    "speed": false
+  },
+  "visual_defaults": {
+    "animate": false,
+    "reduced_motion": false
+  }
+}

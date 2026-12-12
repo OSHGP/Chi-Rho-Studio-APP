@@ -21,6 +21,13 @@ or newer, must be installed.
 - [Download Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe)
 - [Microsoft Redistributable information](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 
+## Run from source
+
+Use [Source setup](docs/SOURCE_SETUP.md) for Linux and Windows x64
+prerequisites, the matching CEF runtime, and the source launchers
+[`run.sh`](run.sh) and [`run.bat`](run.bat).
+See [Development and testing](docs/DEVELOPMENT.md) for build and test commands.
+
 ## Documentation
 
 - [Quick Start](help/QUICK_START.md) for Windows setup and a first rehearsal.

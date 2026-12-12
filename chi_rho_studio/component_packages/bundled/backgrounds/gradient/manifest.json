@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "package_type": "background",
+  "id": "gradient",
+  "name": "Quiet Gradient",
+  "version": "1.0.0",
+  "author": "Chi Rho Studio",
+  "description": "Official Chi Rho Studio Quiet Gradient background.",
+  "order": 30,
+  "native_renderer": true,
+  "theme_compatibility": "full",
+  "visual_defaults": {
+    "motion_speed": 50
+  },
+  "capabilities": {
+    "transparent": false,
+    "animation": true,
+    "static_mode": true,
+    "reduced_motion": true,
+    "intensity": true,
+    "theme_colors": true,
+    "automatic_dimming": true,
+    "recommended_dimming": 22,
+    "safe_region": "center-wide",
+    "motion_modes": [
+      "scroll",
+      "orbital"
+    ],
+    "directions": [
+      "left_to_right",
+      "right_to_left",
+      "up_to_down",
+      "down_to_up",
+      "clockwise",
+      "counterclockwise"
+    ],
+    "angle": true,
+    "speed": true
+  }
+}

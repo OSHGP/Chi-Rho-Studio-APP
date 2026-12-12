@@ -1,0 +1,10 @@
+# Preserve verbatim upstream license bytes on Windows and Linux.
+packaging/release_licenses/** -text
+examples/MATERIALS-PERMISSIONS.md -text
+
+# Keep source launchers compatible with their command processors.
+*.sh text eol=lf
+run.bat text eol=crlf
+
+# Exclude a development backlog from source archives if one exists in a local fork.
+TODO.md export-ignore

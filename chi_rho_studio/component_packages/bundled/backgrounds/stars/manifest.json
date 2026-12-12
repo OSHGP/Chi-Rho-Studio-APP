@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "package_type": "background",
+  "id": "stars",
+  "name": "Stars",
+  "version": "1.1.0",
+  "author": "Chi Rho Studio",
+  "description": "A quiet, theme-colored starfield with gentle scrolling and twinkling.",
+  "keywords": [
+    "Stars",
+    "Sky",
+    "Calm"
+  ],
+  "order": 60,
+  "capabilities": {
+    "transparent": false,
+    "animation": true,
+    "static_mode": true,
+    "reduced_motion": true,
+    "intensity": true,
+    "flare_intensity": true,
+    "theme_colors": true,
+    "automatic_dimming": true,
+    "recommended_dimming": 22,
+    "safe_region": "full-frame-safe",
+    "motion_modes": [
+      "scroll"
+    ],
+    "directions": [
+      "left_to_right",
+      "right_to_left",
+      "up_to_down",
+      "down_to_up"
+    ],
+    "angle": false,
+    "speed": true,
+    "travel": false
+  },
+  "worker_script": "worker.js",
+  "theme_compatibility": "full"
+}

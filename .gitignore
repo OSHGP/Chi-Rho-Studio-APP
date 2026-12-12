@@ -1,0 +1,43 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Build and packaging output
+build/
+dist/
+*.spec
+
+# Local portable workspace and temporary exports
+/workspace/
+/workspace-location.json
+/application-settings.json
+*.tmp
+*.log
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local CEF SDK/runtime
+cef_custom_html_runtime/.cef151/
+cef_custom_html_runtime/stage/
+cef_custom_html_runtime/.stage-linux.*/
+cef_custom_html_runtime/.crs-cef-*/
+
+# Hosted Windows CEF build output
+cef_custom_html_runtime/stage-windows/

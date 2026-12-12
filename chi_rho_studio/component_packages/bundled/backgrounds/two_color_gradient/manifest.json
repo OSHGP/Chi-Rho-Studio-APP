@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "package_type": "background",
+  "id": "two_color_gradient",
+  "name": "Two Color Gradient",
+  "version": "1.0.0",
+  "author": "Chi Rho Studio",
+  "description": "A static linear or radial gradient using the Scene Theme background colors.",
+  "order": 25,
+  "native_renderer": true,
+  "theme_compatibility": "full",
+  "capabilities": {
+    "transparent": false,
+    "animation": false,
+    "static_mode": true,
+    "reduced_motion": false,
+    "intensity": false,
+    "theme_colors": true,
+    "automatic_dimming": false,
+    "recommended_dimming": 0,
+    "safe_region": "full-frame-safe",
+    "motion_modes": [],
+    "directions": [],
+    "angle": false,
+    "speed": false
+  },
+  "visual_defaults": {
+    "gradient_style": "linear",
+    "gradient_angle": 135,
+    "gradient_center_x": 50,
+    "gradient_center_y": 50
+  }
+}

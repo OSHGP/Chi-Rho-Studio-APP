@@ -1,0 +1,84 @@
+name: Windows portable EXE candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      diagnostic_console:
+        description: 'Test-only console build for Media ZIP import diagnosis'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.changes.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check notice collection, source export and build selection
+        run: |
+          python -m unittest discover -s tests -p test_windows_build_changes.py
+          python -m unittest discover -s tests -p test_windows_cef_payload.py
+          python -m unittest discover -s tests -p test_windows_notice_collection.py
+          python -m unittest discover -s tests -p test_windows_binary_provenance.py
+          python -m unittest discover -s tests -p test_windows_source_bundle.py
+          python -m unittest discover -s tests -p test_license_disclosure.py
+      - name: Select Windows packaging
+        id: changes
+        env:
+          CRS_BEFORE: ${{ github.event.before }}
+        run: python packaging/windows_build_changes.py
+
+  candidate:
+    needs: review
+    if: needs.review.outputs.build == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Build pinned sandboxed CEF outside checkout
+        id: cef
+        shell: pwsh
+        run: python cef_custom_html_runtime/build_windows.py --work-dir "$env:RUNNER_TEMP/crs-cef-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+      - name: Install CRS and PyInstaller
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt 'PySide6==6.12.0' 'qrcode==8.2' 'pyinstaller==6.22.3'
+      - name: Build portable application folder
+        id: app
+        shell: pwsh
+        run: |
+          $buildArgs = @('--runtime', '${{ steps.cef.outputs.runtime }}', '--work-dir', "$env:RUNNER_TEMP/crs-exe-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT")
+          if ('${{ inputs.diagnostic_console }}' -eq 'true') { $buildArgs += '--diagnostic-console' }
+          python packaging/build_windows_exe.py @buildArgs
+      - name: Upload candidate and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.diagnostic_console && 'CRS-diagnostic-windows64' || 'CRS-portable-windows64' }}-${{ github.sha }}
+          path: ${{ steps.app.outputs.package }}/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Stage corresponding source
+        id: sources
+        shell: pwsh
+        run: python packaging/build_windows_source_bundle.py
+      - name: Upload corresponding source candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRS-source-windows64-${{ github.sha }}
+          path: ${{ steps.sources.outputs.source_dir }}/
+          if-no-files-found: error
+          retention-days: 3

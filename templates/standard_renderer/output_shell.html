@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi Rho Studio Output</title>
+<style>
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+#outputHost { position: fixed; inset: 0; overflow: hidden; background: transparent; }
+/*
+   Keep the actual Chi Rho browser renderer on one stable logical canvas.
+   OBS/browser host windows are allowed to be any size, but resizing the host
+   must never change scripture layout, context-fit decisions, or semantic
+   scroll geometry.  Scale this completed 1920x1080 canvas as a unit instead
+   of giving the embedded renderers a new viewport size.
+*/
+#outputCanvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+  background: transparent;
+}
+.output-crossfade {
+  /* Sum complementary premultiplied scene colors/alpha before compositing
+     the pair onto OBS. Source-over would expose 25% of the camera halfway
+     through a fade between two fully opaque scenes. */
+  isolation: isolate;
+}
+.output-crossfade > .output-layer { mix-blend-mode: plus-lighter; }
+.output-layer {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+#layerA { z-index: 2; }
+#layerB { z-index: 1; }
+</style>
+</head>
+<body>
+<div id="outputHost">
+  <div id="outputCanvas">
+    <iframe id="layerA" class="output-layer" title="Chi Rho Studio output layer A" allow="autoplay; fullscreen"></iframe>
+    <iframe id="layerB" class="output-layer" title="Chi Rho Studio output layer B" allow="autoplay; fullscreen"></iframe>
+  </div>
+</div>
+<script>
+const outputCanvas = document.getElementById("outputCanvas");
+const frames = [document.getElementById("layerA"), document.getElementById("layerB")];
+const frameReady = [false, false];
+const pendingRequests = new Map();
+let activeIndex = 0;
+let activeHasContent = false;
+let transportOwnerIndex = -1;
+let lastRevision = -1;
+let lastContentRevision = -1;
+let lastOutputTransitionRevision = -1;
+let lastActiveVerseIndex = -1;
+let requestSerial = 0;
+let currentTakeSerial = 0;
+let transitionTimer = null;
+let transportHandoffTimer = null;
+let latestState = null;
+let prepareInProgress = false;
+let transitionInProgress = false;
+let transitionNextIndex = -1;
+let pendingTakeState = null;
+let consecutiveStatePollFailures = 0;
+let mediaStoppedForServerDisconnect = false;
+let outputScale = 1;
+
+function syncBackdropScale(frame) {
+  const root = frame.contentDocument?.documentElement;
+  if (!root) return;
+  const scaleProperty = "--crs-output-backdrop-scale";
+  const scaledAttribute = "data-crs-output-backdrop-scaled";
+  if (outputScale < 1) {
+    const scale = String(outputScale);
+    if (root.style.getPropertyValue(scaleProperty) === scale) return;
+    root.style.setProperty(scaleProperty, scale);
+    root.setAttribute(scaledAttribute, "");
+  } else if (root.hasAttribute(scaledAttribute)) {
+    root.removeAttribute(scaledAttribute);
+    root.style.removeProperty(scaleProperty);
+  }
+}
+
+function fitOutputCanvas() {
+  const logicalWidth = 1920;
+  const logicalHeight = 1080;
+  const hostWidth = Math.max(1, window.innerWidth || logicalWidth);
+  const hostHeight = Math.max(1, window.innerHeight || logicalHeight);
+  const scale = Math.min(hostWidth / logicalWidth, hostHeight / logicalHeight);
+  outputCanvas.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  outputScale = scale;
+  frames.forEach(syncBackdropScale);
+}
+window.addEventListener("resize", fitOutputCanvas);
+fitOutputCanvas();
+
+frames.forEach((frame, index) => {
+  frame.addEventListener("load", () => {
+    syncBackdropScale(frame);
+    frameReady[index] = true;
+  });
+  const videoDebug = /(?:[?&])video_debug=1(?:&|$)/.test(String(location.search || ""));
+  const htmlAudioDebug = /(?:[?&])html_audio_debug=1(?:&|$)/.test(String(location.search || ""));
+  frame.src = `/renderer?role=output&embedded=1&instance=${Math.random().toString(36).slice(2)}${videoDebug ? "&video_debug=1" : ""}${htmlAudioDebug ? "&html_audio_debug=1" : ""}`;
+});
+
+function frameIndexForSource(source) {
+  return frames.findIndex(frame => frame.contentWindow === source);
+}
+
+function send(frameIndex, message) {
+  const frame = frames[frameIndex];
+  if (!frameReady[frameIndex] || !frame.contentWindow) return false;
+  frame.contentWindow.postMessage(message, location.origin);
+  return true;
+}
+
+function setRendererActive(frameIndex, active) {
+  if (active) transportOwnerIndex = frameIndex;
+  else if (transportOwnerIndex === frameIndex) transportOwnerIndex = -1;
+  send(frameIndex, {type: "chi-rho-set-active", active: Boolean(active)});
+}
+
+function setRendererHtmlMirrorActive(frameIndex, active) {
+  send(frameIndex, {type: "chi-rho-set-html-mirror-active", active: Boolean(active)});
+}
+
+function clearVisualTransition() {
+  outputCanvas.classList.remove("output-crossfade");
+  if (transitionTimer !== null) {
+    clearTimeout(transitionTimer);
+    transitionTimer = null;
+  }
+  if (transportHandoffTimer !== null) {
+    clearTimeout(transportHandoffTimer);
+    transportHandoffTimer = null;
+  }
+  for (const frame of frames) {
+    frame.style.transition = "none";
+    frame.style.transform = "translate3d(0, 0, 0)";
+  }
+}
+
+function scheduleTransportHandoff(previous, nextIndex, duration, serial) {
+  setRendererActive(nextIndex, false);
+  transportHandoffTimer = setTimeout(() => {
+    transportHandoffTimer = null;
+    if (serial !== currentTakeSerial) return;
+    setRendererActive(previous, false);
+    setRendererActive(nextIndex, true);
+  }, Math.max(0, Math.round(duration / 2)));
+}
+
+function finishTimedTransition(nextIndex, duration, serial) {
+  transitionTimer = setTimeout(() => {
+    transitionTimer = null;
+    if (serial !== currentTakeSerial) return;
+    settleActiveFrame(nextIndex);
+    transitionInProgress = false;
+    transitionNextIndex = -1;
+    runPendingTake();
+  }, duration + 80);
+}
+
+function settleActiveFrame(nextIndex) {
+  const previous = 1 - nextIndex;
+  frames[nextIndex].style.transition = "none";
+  frames[nextIndex].style.transform = "translate3d(0, 0, 0)";
+  frames[nextIndex].style.opacity = "1";
+  frames[nextIndex].style.zIndex = "2";
+  frames[previous].style.transition = "none";
+  frames[previous].style.transform = "translate3d(0, 0, 0)";
+  frames[previous].style.opacity = "0";
+  frames[previous].style.zIndex = "1";
+  // Settle the pair first, then restore ordinary layer compositing. Never
+  // remove additive compositing while both scenes still have partial alpha.
+  outputCanvas.classList.remove("output-crossfade");
+  activeIndex = nextIndex;
+  activeHasContent = true;
+  setRendererActive(previous, false);
+  setRendererActive(nextIndex, true);
+  setRendererHtmlMirrorActive(nextIndex, true);
+  setRendererHtmlMirrorActive(previous, false);
+}
+
+function queueLatestTake(state) {
+  // Two live layers can safely represent one transition at a time.  If the
+  // operator advances again while a render or fade is in flight, keep only
+  // the newest requested state.  Never rewrite a layer that is currently
+  // visible as one side of the transition.
+  pendingTakeState = state;
+}
+
+function runPendingTake() {
+  if (prepareInProgress || transitionInProgress || !pendingTakeState) return;
+  const state = pendingTakeState;
+  pendingTakeState = null;
+  beginTake(state);
+}
+
+function runSwipe(nextIndex, duration, serial, outgoingTransform) {
+  const previous = activeIndex;
+  clearVisualTransition();
+  transitionInProgress = true;
+  transitionNextIndex = nextIndex;
+  setRendererHtmlMirrorActive(previous, true);
+  setRendererHtmlMirrorActive(nextIndex, true);
+  // Swipe moves only the outgoing scene off the selected edge while the fully
+  // prepared incoming scene remains stationary underneath it.
+  frames[nextIndex].style.zIndex = "2";
+  frames[previous].style.zIndex = "3";
+  frames[nextIndex].style.opacity = "1";
+  frames[previous].style.opacity = "1";
+  frames[nextIndex].style.transform = "translate3d(0, 0, 0)";
+  frames[previous].style.transform = "translate3d(0, 0, 0)";
+  scheduleTransportHandoff(previous, nextIndex, duration, serial);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (serial !== currentTakeSerial) return;
+    frames[previous].style.transition = `transform ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    frames[previous].style.transform = outgoingTransform;
+    finishTimedTransition(nextIndex, duration, serial);
+  }));
+}
+
+function runSlide(nextIndex, duration, serial, outgoingTransform, incomingStartTransform) {
+  const previous = activeIndex;
+  clearVisualTransition();
+  transitionInProgress = true;
+  transitionNextIndex = nextIndex;
+  setRendererHtmlMirrorActive(previous, true);
+  setRendererHtmlMirrorActive(nextIndex, true);
+  // Slide/Push moves both live scenes as one continuous strip: the incoming
+  // scene starts just beyond the opposite edge and pushes the outgoing scene
+  // completely off the requested edge. The incoming layer sits above the
+  // outgoing layer so sub-pixel seams are covered rather than flashing the
+  // transparent host between the two canvases.
+  frames[nextIndex].style.zIndex = "3";
+  frames[previous].style.zIndex = "2";
+  frames[nextIndex].style.opacity = "1";
+  frames[previous].style.opacity = "1";
+  frames[nextIndex].style.transform = incomingStartTransform;
+  frames[previous].style.transform = "translate3d(0, 0, 0)";
+  scheduleTransportHandoff(previous, nextIndex, duration, serial);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (serial !== currentTakeSerial) return;
+    const transition = `transform ${duration}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    frames[nextIndex].style.transition = transition;
+    frames[previous].style.transition = transition;
+    frames[nextIndex].style.transform = "translate3d(0, 0, 0)";
+    frames[previous].style.transform = outgoingTransform;
+    finishTimedTransition(nextIndex, duration, serial);
+  }));
+}
+
+const transitionRunners = {
+  fade(nextIndex, duration, serial) {
+    const previous = activeIndex;
+    clearVisualTransition();
+    transitionInProgress = true;
+    transitionNextIndex = nextIndex;
+    setRendererHtmlMirrorActive(previous, true);
+    setRendererHtmlMirrorActive(nextIndex, true);
+    frames[nextIndex].style.zIndex = "3";
+    frames[previous].style.zIndex = "2";
+    frames[nextIndex].style.opacity = "0";
+    frames[previous].style.opacity = "1";
+    outputCanvas.classList.add("output-crossfade");
+    // Hidden Video is already decoded and following shared transport while
+    // muted. Keep the outgoing renderer transport-active for the first half
+    // of the visual transition, then hand audible/reporting ownership to the
+    // incoming renderer at the midpoint. This prevents overlapping Video
+    // audio for every timed CRS transition style.
+    scheduleTransportHandoff(previous, nextIndex, duration, serial);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (serial !== currentTakeSerial) return;
+      frames[nextIndex].style.transition = `opacity ${duration}ms linear`;
+      frames[previous].style.transition = `opacity ${duration}ms linear`;
+      frames[nextIndex].style.opacity = "1";
+      frames[previous].style.opacity = "0";
+      finishTimedTransition(nextIndex, duration, serial);
+    }));
+  },
+
+  swipe_left(nextIndex, duration, serial) {
+    runSwipe(nextIndex, duration, serial, "translate3d(-100%, 0, 0)");
+  },
+
+  swipe_right(nextIndex, duration, serial) {
+    runSwipe(nextIndex, duration, serial, "translate3d(100%, 0, 0)");
+  },
+
+  swipe_up(nextIndex, duration, serial) {
+    runSwipe(nextIndex, duration, serial, "translate3d(0, -100%, 0)");
+  },
+
+  swipe_down(nextIndex, duration, serial) {
+    runSwipe(nextIndex, duration, serial, "translate3d(0, 100%, 0)");
+  },
+
+  slide_left(nextIndex, duration, serial) {
+    runSlide(
+      nextIndex, duration, serial,
+      "translate3d(-100%, 0, 0)",
+      "translate3d(100%, 0, 0)"
+    );
+  },
+
+  slide_right(nextIndex, duration, serial) {
+    runSlide(
+      nextIndex, duration, serial,
+      "translate3d(100%, 0, 0)",
+      "translate3d(-100%, 0, 0)"
+    );
+  },
+
+  slide_up(nextIndex, duration, serial) {
+    runSlide(
+      nextIndex, duration, serial,
+      "translate3d(0, -100%, 0)",
+      "translate3d(0, 100%, 0)"
+    );
+  },
+
+  slide_down(nextIndex, duration, serial) {
+    runSlide(
+      nextIndex, duration, serial,
+      "translate3d(0, 100%, 0)",
+      "translate3d(0, -100%, 0)"
+    );
+  }
+};
+
+function transitionSpec(state) {
+  const revision = Number(state.output_transition_revision || 0);
+  const kind = String(state.output_transition_kind || "none").toLowerCase();
+  const duration = Math.max(50, Math.min(20000, Number(state.output_transition_duration || 1500)));
+  const outputEnabled = state.output_transition_output_enabled !== false;
+  if (!outputEnabled || revision <= lastOutputTransitionRevision || !transitionRunners[kind]) {
+    return {kind: "cut", duration: 0, revision};
+  }
+  return {kind, duration, revision};
+}
+
+function requestRender(frameIndex, state, serial) {
+  setRendererHtmlMirrorActive(frameIndex, false);
+  const requestId = ++requestSerial;
+  pendingRequests.set(requestId, {frameIndex, state, serial});
+  if (!send(frameIndex, {
+    type: "chi-rho-render-state",
+    state,
+    requestId,
+    active: false
+  })) {
+    pendingRequests.delete(requestId);
+    setTimeout(() => {
+      if (serial === currentTakeSerial) requestRender(frameIndex, state, serial);
+    }, 40);
+  }
+}
+
+function beginTake(state) {
+  latestState = state;
+  if (prepareInProgress || transitionInProgress) {
+    queueLatestTake(state);
+    return;
+  }
+  const serial = ++currentTakeSerial;
+  clearVisualTransition();
+  const nextIndex = activeHasContent ? 1 - activeIndex : activeIndex;
+  prepareInProgress = true;
+  requestRender(nextIndex, state, serial);
+}
+
+function finishPreparedTake(entry) {
+  if (!entry || entry.serial !== currentTakeSerial) return;
+  prepareInProgress = false;
+  const {frameIndex: nextIndex, state, serial} = entry;
+
+  // A newer take arrived while this hidden layer was still loading.  Do not
+  // reveal the stale prepared frame even for one paint; reuse the hidden
+  // layer for the newest requested state instead.
+  if (pendingTakeState) {
+    runPendingTake();
+    return;
+  }
+
+  if (!activeHasContent) {
+    settleActiveFrame(nextIndex);
+    lastOutputTransitionRevision = Math.max(
+      lastOutputTransitionRevision,
+      Number(state.output_transition_revision || 0)
+    );
+    runPendingTake();
+    return;
+  }
+  const spec = transitionSpec(state);
+  lastOutputTransitionRevision = Math.max(lastOutputTransitionRevision, spec.revision);
+  if (spec.kind === "cut") {
+    settleActiveFrame(nextIndex);
+    runPendingTake();
+  } else {
+    transitionRunners[spec.kind](nextIndex, spec.duration, serial);
+  }
+}
+
+function emergencyStopEmbeddedMedia() {
+  for (let index = 0; index < frames.length; index += 1) {
+    send(index, {type: "chi-rho-emergency-stop-media"});
+  }
+}
+
+window.addEventListener("message", event => {
+  if (event.origin !== location.origin || !event.data) return;
+  const index = frameIndexForSource(event.source);
+  if (index < 0) return;
+  if (event.data.type === "chi-rho-embedded-ready") {
+    syncBackdropScale(frames[index]);
+    frameReady[index] = true;
+    return;
+  }
+  if (event.data.type === "chi-rho-render-complete") {
+    const requestId = Number(event.data.requestId || 0);
+    const entry = pendingRequests.get(requestId);
+    pendingRequests.delete(requestId);
+    finishPreparedTake(entry);
+  }
+});
+
+function resolvedTextCardGeometry(state, presentation = false) {
+  const requestedPosition = ["top", "bottom", "left", "right", "center"].includes(state.card_position)
+    ? state.card_position : "center";
+  const requestedSize = ["automatic", "small", "medium", "large", "custom"].includes(state.card_size)
+    ? state.card_size : "automatic";
+  const position = presentation ? "center" : requestedPosition;
+  const size = presentation ? "large" : requestedSize;
+  const fillEdge = !presentation
+    && Boolean(state.card_fill_edge)
+    && ["top", "bottom", "left", "right"].includes(position);
+  let width = Number(state.card_width || 75);
+  let height = Number(state.card_height || 70);
+
+  if (size === "automatic") {
+    if (["top", "bottom"].includes(position)) [width, height] = [82, 35];
+    else if (["left", "right"].includes(position)) [width, height] = [42, 78];
+    else [width, height] = [75, 70];
+  } else if (size === "small") [width, height] = [48, 36];
+  else if (size === "medium") [width, height] = [65, 55];
+  else if (size === "large") [width, height] = [82, 78];
+  if (fillEdge && ["top", "bottom"].includes(position)) width = 100;
+  if (fillEdge && ["left", "right"].includes(position)) height = 100;
+
+  width = Math.max(20, Math.min(100, width));
+  const minimumHeight = ["top", "bottom"].includes(position) ? 35 : 15;
+  height = Math.max(minimumHeight, Math.min(100, height));
+  return {width, height};
+}
+
+function continuousUsesContext(state) {
+  if (!state || state.scroll_mode !== "continuous") return false;
+  if (!["bible", "hymn"].includes(String(state.content_type || ""))) return false;
+  const current = resolvedTextCardGeometry(state, false);
+  const presentation = resolvedTextCardGeometry(state, true);
+  const minimumWidth = Math.floor(presentation.width * 0.90);
+  const minimumHeight = Math.floor(presentation.height * 0.90);
+  return current.width >= minimumWidth && current.height >= minimumHeight;
+}
+
+async function pollState() {
+  try {
+    const requestedAt = Date.now()/1000;
+    const response = await fetch(`/api/state?t=${Date.now()}`, {cache: "no-store"});
+    const state = await response.json();
+    const receivedAt = Date.now()/1000;
+    if (Number.isFinite(state.server_time) && state.gradient_timeline) {
+      state.gradient_clock_offset = (requestedAt+receivedAt)/2 - state.server_time;
+      // Calibrate decoration timing only; media transport remains unchanged.
+      for (let index=0; index<frames.length; index++) send(index, {
+        type: "chi-rho-gradient-clock", revision: state.revision,
+        timeline: state.gradient_timeline,
+        offsetSeconds: state.gradient_clock_offset
+      });
+    }
+    consecutiveStatePollFailures = 0;
+    if (mediaStoppedForServerDisconnect) {
+      // The embedded renderers released any playing video while CRS was
+      // unreachable.  Force a fresh prepared take if the server comes back.
+      mediaStoppedForServerDisconnect = false;
+      lastContentRevision = -1;
+      lastRevision = -1;
+    }
+    latestState = state;
+    const contentRevision = Number(state.content_revision || 0);
+    const revision = Number(state.revision || 0);
+    const aligned = state.content_type === "bible" && state.parallel_enabled && state.parallel_groups?.length;
+    const activeVerseIndex = Number((aligned ? state.parallel_focus_index : state.active_verse_index) || 0);
+    if (contentRevision !== lastContentRevision) {
+      lastContentRevision = contentRevision;
+      lastRevision = revision;
+      lastActiveVerseIndex = activeVerseIndex;
+      beginTake(state);
+    } else if (revision !== lastRevision && activeHasContent) {
+      lastRevision = revision;
+      const continuousSingleSectionStep = state.scroll_mode === "continuous"
+        && !continuousUsesContext(state)
+        && activeVerseIndex !== lastActiveVerseIndex;
+      lastActiveVerseIndex = activeVerseIndex;
+
+      if (continuousSingleSectionStep) {
+        // OBS/Browser output is already a dual-live renderer.  Use that hidden
+        // layer for Continuous compact-card verse stepping too: prepare and fit
+        // the next single-verse DOM completely off-screen, then perform an
+        // instantaneous layer swap.  Qt Preview can safely rebuild its live
+        // DOM synchronously, but OBS CEF may expose one compositor frame while
+        // a forced layout/font-fit is in progress.  Never mutate the visible
+        // OBS layer for this semantic step.
+        //
+        // output_transition_revision does not change for ordinary scrolling,
+        // so beginTake() resolves this prepared swap as a Cut, not a Chi Rho
+        // scene transition. Rapid steps reuse the existing newest-state queue.
+        beginTake(state);
+      } else {
+        send(activeIndex, {
+          type: "chi-rho-update-state", state,
+          active: transportOwnerIndex === activeIndex
+        });
+        if (transitionInProgress && transitionNextIndex >= 0) {
+          send(transitionNextIndex, {
+            type: "chi-rho-update-state", state,
+            active: transportOwnerIndex === transitionNextIndex
+          });
+        }
+      }
+    }
+  } catch (error) {
+    // OBS/browser sources can remain alive after CRS closes.  Never allow an
+    // already-buffered video element to continue playing indefinitely without
+    // a live CRS state server controlling it.
+    consecutiveStatePollFailures += 1;
+    if (
+      consecutiveStatePollFailures >= 4
+      && !mediaStoppedForServerDisconnect
+      && activeHasContent
+    ) {
+      emergencyStopEmbeddedMedia();
+      mediaStoppedForServerDisconnect = true;
+    }
+  }
+  setTimeout(pollState, 100);
+}
+pollState();
+</script>
+</body>
+</html>

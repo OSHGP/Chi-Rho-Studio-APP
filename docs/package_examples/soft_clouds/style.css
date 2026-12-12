@@ -1,0 +1,80 @@
+#stage[data-background-id="example.soft_clouds"] .design-layer {
+  background: linear-gradient(180deg, var(--crs-background), var(--crs-primary));
+}
+
+#stage[data-background-id="example.soft_clouds"] .soft-clouds-layer {
+  position: absolute;
+  inset: -20%;
+  opacity: var(--crs-background-intensity);
+  background:
+    radial-gradient(ellipse at 15% 55%, rgba(var(--crs-text-primary-rgb), .20) 0 8%, transparent 19%),
+    radial-gradient(ellipse at 45% 44%, rgba(var(--crs-accent-rgb), .20) 0 10%, transparent 23%),
+    radial-gradient(ellipse at 76% 58%, rgba(var(--crs-text-primary-rgb), .16) 0 9%, transparent 21%);
+  filter: blur(18px);
+  animation-duration: var(--crs-motion-speed);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+#stage[data-background-id="example.soft_clouds"].motion-off .soft-clouds-layer {
+  animation: none;
+  translate: 0 0;
+}
+
+#stage[data-background-id="example.soft_clouds"].motion-reduced .soft-clouds-layer {
+  filter: blur(22px);
+}
+
+#stage[data-background-id="example.soft_clouds"].direction-left_to_right .soft-clouds-layer {
+  animation-name: exampleCloudsLeftToRight;
+}
+
+#stage[data-background-id="example.soft_clouds"].direction-right_to_left .soft-clouds-layer {
+  animation-name: exampleCloudsRightToLeft;
+}
+
+#stage[data-background-id="example.soft_clouds"].direction-up_to_down .soft-clouds-layer {
+  animation-name: exampleCloudsUpToDown;
+}
+
+#stage[data-background-id="example.soft_clouds"].direction-down_to_up .soft-clouds-layer {
+  animation-name: exampleCloudsDownToUp;
+}
+
+#stage[data-background-id="example.soft_clouds"] .soft-clouds-front {
+  filter: blur(18px) opacity(72%);
+  animation-delay: -9s;
+}
+
+#stage[data-background-id="example.soft_clouds"] .soft-clouds-back {
+  filter: blur(24px) opacity(42%);
+  transform: scale(1.18);
+}
+
+#stage[data-background-id="example.soft_clouds"].motion-reduced .soft-clouds-front {
+  filter: blur(22px) opacity(58%);
+}
+
+#stage[data-background-id="example.soft_clouds"].motion-reduced .soft-clouds-back {
+  filter: blur(28px) opacity(34%);
+}
+
+@keyframes exampleCloudsLeftToRight {
+  from { translate: calc(-1 * var(--motion-distance)) 0; }
+  to { translate: var(--motion-distance) 0; }
+}
+
+@keyframes exampleCloudsRightToLeft {
+  from { translate: var(--motion-distance) 0; }
+  to { translate: calc(-1 * var(--motion-distance)) 0; }
+}
+
+@keyframes exampleCloudsUpToDown {
+  from { translate: 0 calc(-1 * var(--motion-distance)); }
+  to { translate: 0 var(--motion-distance); }
+}
+
+@keyframes exampleCloudsDownToUp {
+  from { translate: 0 var(--motion-distance); }
+  to { translate: 0 calc(-1 * var(--motion-distance)); }
+}

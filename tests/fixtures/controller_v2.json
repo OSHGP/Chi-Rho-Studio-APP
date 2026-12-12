@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "title": "Controller Test",
+  "revision": "r1",
+  "controls": [
+    {"type":"button","id":"overview","label":"Overview","icon":"map"},
+    {"type":"tree","id":"places","label":"Places","nodes":[
+      {"id":"regions","label":"Regions","children":[
+        {"id":"north","label":"North","children":[
+          {"id":"stop-a","label":"Stop A","icon":"pin"},
+          {"id":"stop-b","label":"Stop B","icon":"pin"},
+          {"id":"closed","label":"Unavailable","enabled":false}
+        ]},
+        {"id":"south","label":"South","children":[{"id":"stop-c","label":"Stop C"}]}
+      ]}
+    ],"current":"stop-a"},
+    {"type":"checkbox","id":"cities","label":"Cities","value":true},
+    {"type":"select","id":"era","label":"Historical period","options":[
+      {"id":"early","label":"Early"},{"id":"late","label":"Late"},
+      {"id":"future","label":"Unavailable","enabled":false}
+    ],"value":"early"}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "package_type": "card",
+  "id": "soft_glass",
+  "name": "Soft Gradient",
+  "version": "1.1.0",
+  "author": "Chi Rho Studio",
+  "description": "A soft theme-colored gradient panel with layered highlights.",
+  "order": 50,
+  "native_renderer": true,
+  "theme_compatibility": "full"
+}

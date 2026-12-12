@@ -1,0 +1,5 @@
+@import url("assets/nested.css");
+.crs-background{background:#15283a;color:#fff;font:24px sans-serif}
+.baseline{position:absolute;inset:8%;text-align:center}
+.baseline img{width:96px;height:96px;image-rendering:pixelated}
+.import-result{display:none}

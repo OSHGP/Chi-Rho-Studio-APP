@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "package_type": "background",
+  "id": "transparent",
+  "name": "Transparent",
+  "version": "1.0.0",
+  "author": "Chi Rho Studio",
+  "description": "Official Chi Rho Studio Transparent background.",
+  "order": 10,
+  "native_renderer": true,
+  "theme_compatibility": "full",
+  "capabilities": {
+    "transparent": true,
+    "animation": false,
+    "static_mode": true,
+    "reduced_motion": false,
+    "intensity": false,
+    "theme_colors": true,
+    "automatic_dimming": false,
+    "recommended_dimming": 0,
+    "safe_region": "full-frame-safe",
+    "motion_modes": [],
+    "directions": [],
+    "angle": false,
+    "speed": false
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "package_type": "card",
+  "id": "frosted_glass",
+  "name": "Frosted Glass",
+  "version": "1.0.1",
+  "author": "Chi Rho Studio",
+  "description": "A translucent frosted panel with background blur and a subtle double edge. Blur affects the CRS background only; it cannot blur OBS sources behind a transparent background.",
+  "keywords": [
+    "Glass",
+    "Frosted",
+    "Translucent"
+  ],
+  "order": 55,
+  "capabilities": {
+    "blur": true,
+    "frost": true
+  },
+  "visual_defaults": {
+    "blur": 50,
+    "frost": 20
+  },
+  "native_renderer": true,
+  "theme_compatibility": "full"
+}

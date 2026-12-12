@@ -1,0 +1,31 @@
+name: Windows CEF 151 candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build pinned sandboxed helper outside the checkout
+        id: cef
+        shell: pwsh
+        run: python cef_custom_html_runtime/build_windows.py --work-dir "$env:RUNNER_TEMP/crs-cef151-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+      - name: Verify rendered pixels and renderer token restrictions
+        shell: pwsh
+        run: python cef_custom_html_runtime/check_windows_runtime.py --runtime '${{ steps.cef.outputs.runtime }}'
+      - name: Upload candidate runtime and CEF license
+        uses: actions/upload-artifact@v4
+        with:
+          name: CRS-CEF151-windows64-${{ github.sha }}
+          path: ${{ steps.cef.outputs.runtime }}
+          if-no-files-found: error
+          retention-days: 3

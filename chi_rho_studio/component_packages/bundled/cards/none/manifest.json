@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "package_type": "card",
+  "id": "none",
+  "name": "None",
+  "version": "1.0.0",
+  "author": "Chi Rho Studio",
+  "description": "Official Chi Rho Studio None card.",
+  "order": 10,
+  "native_renderer": true,
+  "theme_compatibility": "full"
+}

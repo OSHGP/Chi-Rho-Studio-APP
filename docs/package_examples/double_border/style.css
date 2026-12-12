@@ -1,0 +1,18 @@
+#stage[data-card-id="example.double_border"] .content-window {
+  clip-path: none;
+  border: 3px solid var(--crs-card-border);
+  border-radius: 4px;
+  background: rgba(var(--crs-card-background-rgb), .92);
+  box-shadow:
+    0 0 0 8px rgba(var(--crs-background-rgb), .78),
+    0 0 0 11px var(--crs-accent);
+}
+#stage[data-card-id="example.double_border"] .text-frame {
+  border: 1px solid rgba(var(--crs-accent-rgb), .65);
+}
+#stage[data-card-id="example.double_border"] .double-border-decoration {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(var(--crs-text-primary-rgb), .20);
+  pointer-events: none;
+}

@@ -3,13 +3,13 @@
 The original Chi Rho Studio portions of the source listed below are licensed
 under the Mozilla Public License, version 2.0 (`MPL-2.0`). See [LICENSE](LICENSE).
 
-- `app.py`, `run.sh`, `run_windows.bat`, and `.github/workflows/*.yml`
+- `app.py`, `run.sh`, `run.bat`, and `.github/workflows/*.yml`
 - Python source in `chi_rho_studio/` and the code and manifests under
   `chi_rho_studio/component_packages/bundled/`
 - HTML and JavaScript renderer source under `templates/`
 - C++, header, CMake, Python, shell, and PowerShell source under
   `cef_custom_html_runtime/`
-- Python build and development tools under `packaging/` and `tools/`, and
+- Python build and development tools under `packaging/`, and
   Python, CommonJS, and C++ test source under `tests/`
 - The Controller example's `index.html`, `controller.js`, `crs-scene.json`,
   and `tooltip.json` under `examples/controller-test/`

@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "package_type": "card",
+  "id": "oshgp.card-css.boundary-baseline",
+  "name": "Card CSS Boundary Baseline",
+  "version": "0.1.0",
+  "author": "OSHGP",
+  "description": "Static packaged raster and nested CSS baseline for resource-boundary checks.",
+  "render_mode": "html_css",
+  "stylesheet": "style.css",
+  "fragment": "fragment.html",
+  "theme_compatibility": "none",
+  "performance": {
+    "graphics_demand": "low"
+  },
+  "capabilities": {
+    "blur": true,
+    "frost": true
+  },
+  "visual_defaults": {
+    "blur": 50,
+    "frost": 50
+  }
+}

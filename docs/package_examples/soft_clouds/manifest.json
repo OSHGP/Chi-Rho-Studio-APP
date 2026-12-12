@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "package_type": "background",
+  "id": "example.soft_clouds",
+  "name": "Soft Clouds",
+  "version": "1.1.0",
+  "author": "Chi Rho Studio Example",
+  "description": "A CSS-only theme-colored cloud background demonstrating the 0.14.8 background capabilities.",
+  "stylesheet": "style.css",
+  "fragment": "fragment.html",
+  "capabilities": {
+    "transparent": false,
+    "animation": true,
+    "static_mode": true,
+    "reduced_motion": true,
+    "intensity": true,
+    "theme_colors": true,
+    "automatic_dimming": true,
+    "recommended_dimming": 22,
+    "safe_region": "center-wide",
+    "motion_modes": [
+      "scroll"
+    ],
+    "directions": [
+      "left_to_right",
+      "right_to_left",
+      "up_to_down",
+      "down_to_up"
+    ],
+    "angle": true,
+    "speed": true
+  },
+  "theme_variables": [
+    "--crs-background",
+    "--crs-primary",
+    "--crs-text-primary-rgb",
+    "--crs-accent-rgb",
+    "--crs-background-intensity",
+    "--crs-motion-speed"
+  ]
+}
