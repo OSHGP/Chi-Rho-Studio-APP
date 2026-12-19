@@ -164,6 +164,35 @@ class LicenseDisclosureTests(unittest.TestCase):
             portable, _ = module.software_notices(internal)
             self.assertNotIn(module.Notice(name, packaged), portable)
 
+    def test_full_shared_inventory_is_visible_in_source_and_frozen_layouts(self):
+        shared = ROOT / 'packaging/release_licenses'
+        index = shared / 'SHARED_DOCUMENTS.json'
+        entries = json.loads(index.read_text(encoding='utf-8'))['documents']
+        names = {entry['path'] for entry in entries}
+        self.assertEqual(len(names), 25)
+        source, _ = module.software_notices(ROOT)
+        source_docs = {notice.title: notice for notice in source if notice.title in names}
+        self.assertEqual(set(source_docs), names)
+        with tempfile.TemporaryDirectory() as directory:
+            internal = Path(directory) / '_internal'
+            packaged = internal / 'project_licenses'
+            packaged.mkdir(parents=True)
+            (packaged / index.name).write_bytes(index.read_bytes())
+            for entry in entries:
+                destination = packaged / entry['path']
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                original = ROOT / entry['source'] if 'source' in entry else shared / entry['path']
+                destination.write_bytes(original.read_bytes())
+            portable, _ = module.software_notices(internal)
+            portable_docs = {notice.title: notice for notice in portable if notice.title in names}
+            self.assertEqual(set(portable_docs), names)
+            for name in names:
+                with self.subTest(name=name):
+                    self.assertEqual(source_docs[name].path.read_bytes(),
+                                     portable_docs[name].path.read_bytes())
+                    self.assertEqual(module.notice_text(source_docs[name]),
+                                     module.notice_text(portable_docs[name]))
+
     def test_missing_shared_document_does_not_hide_other_documents(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

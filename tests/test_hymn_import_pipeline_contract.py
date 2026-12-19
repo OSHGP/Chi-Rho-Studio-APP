@@ -127,14 +127,14 @@ def test_settings_import_pipeline_contract() -> None:
     # Hymnal ZIP packages use the dedicated package importer.
     assert "self.hymn_database.import_file_deduplicated(" in source
     assert "import_aliases=self.translator.hymn_import_aliases()" in source
-    assert 'is_hymnal = path.suffix.casefold() == ".zip"' in source
+    assert 'is_hymnal = path.suffix.casefold() in {".chirho-hymnal", ".zip"}' in source
     assert "if is_hymnal:" in source
     assert "self.hymn_database.import_hymnal_zip(" in source
     assert "include_warnings=True" in source
 
     assert '"hymns.import_file_types"' in source
-    assert "*.md *.txt *.xml *.zip" in source
-    assert "CRS Hymnal archives (*.zip)" in source
+    assert "*.md *.txt *.xml *.chirho-hymnal *.zip" in source
+    assert "CRS Hymnal archives (*.chirho-hymnal *.zip)" in source
 
     assert "_settings_import_hymn_markdown" not in source
     assert '"hymns.import_markdown"' not in source

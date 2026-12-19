@@ -20,8 +20,8 @@ from windows_cef_payload import (
 
 ROOT = Path(__file__).resolve().parent.parent
 HELPER_DIR = ROOT / "cef_custom_html_runtime"
-WINDOWS_ARCHIVE_SHA256 = "78b842690d4c3a9b9dc7784c7cba26b6530c66b565035dd80913bea26e45e6a6"
-WINDOWS_SIDECAR_SHA256 = "f07f883d99ea6361867c3f6d876ee343f2e85271adeccfc4e53b2164bc2fde95"
+WINDOWS_ARCHIVE_SHA256 = "7945d8110f572701d393551a0f4f44617545e1ec36eae4b77717f68fff003e51"
+WINDOWS_SIDECAR_SHA256 = "9b7d310cce3886d64266e60d237f6f7d3af4fad2f71b4798bbf7c0be8b951685"
 HELPER = "crs_cef_osr_helper"
 CEF_RESOURCES = {"icudtl.dat", "resources.pak", "chrome_100_percent.pak",
                  "chrome_200_percent.pak", "locales/en-US.pak",
@@ -95,7 +95,7 @@ def install_windows_release(archive: Path, root: Path = ROOT) -> None:
             raise ValueError("Windows portable ZIP SHA-256 does not match the published beta")
         stream.seek(0)
         with zipfile.ZipFile(stream) as bundle, staging_directory(root / SIDECAR) as stage:
-            prefix = SIDECAR + "/"
+            prefix = "Chi-Rho-Studio-0.16.0-b.2/" + SIDECAR + "/"
             for name, member in archive_members(bundle).items():
                 if name.startswith(prefix):
                     dest = stage / name.removeprefix(prefix)

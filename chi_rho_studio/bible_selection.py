@@ -4,7 +4,7 @@ from bisect import bisect_left, bisect_right
 from dataclasses import replace
 import re
 
-from .reference_parser import ReferenceParseError, VerseSelection
+from .reference_parser import ReferenceParseError, VerseSelection, saved_verse_selection
 
 
 _VERSE_TERM = r"[0-9]+[a-z]?"
@@ -58,6 +58,34 @@ def selector_notation(chapter: int, start: int | str, end_chapter: int, end: int
         start, end = str(start), str(end)
     kind = ("source_" if exact else "numeric_") + ("point" if point else "range")
     return VerseSelection(kind, chapter, start, end_chapter, end).notation()
+
+
+def explicit_chapter_reference(item: dict) -> str:
+    """Display legacy whole-chapter selections using their saved snapshot.
+
+    Do not resolve against the installed Bible or change the saved selection:
+    a removed/replaced translation must not alter the original verse extent.
+    """
+    reference = str(item.get("reference") or "")
+    selection = saved_verse_selection(item.get("verse_selection"))
+    if selection is None or selection.kind != "whole_chapter":
+        return reference
+    rows = item.get("verses")
+    if not isinstance(rows, list) or not rows:
+        return reference
+    chapter = selection.chapter
+    if any(not isinstance(row, dict) or row.get("chapter") != chapter
+           or type(row.get("verse")) is not int for row in rows):
+        return reference
+    book = str(rows[0].get("book_name") or item.get("book_name") or "").strip()
+    if not book:
+        return reference
+    choices = [verse_choice(row) for row in rows]
+    if any(type(value) not in (int, str) for value in choices):
+        return reference
+    exact = any(isinstance(value, str) for value in choices) or choices != sorted(choices)
+    notation = selector_notation(chapter, choices[0], chapter, choices[-1], exact=exact)
+    return f"{book} {notation}"
 
 
 def _verse_unavailable(number, chapter):

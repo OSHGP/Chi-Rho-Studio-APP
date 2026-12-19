@@ -62,6 +62,10 @@ _configure_qt_logging()
 from PySide6.QtCore import QByteArray, QDateTime, QEvent, QEventLoop, QLocale, QMimeData, QObject, QPoint, QRect, QSettings, QSignalBlocker, QSize, QStringListModel, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QCursor, QDesktopServices, QDrag, QGuiApplication, QIcon, QImage, QKeySequence, QMouseEvent, QPainter, QPalette, QPen, QPixmap, QShortcut, QTextCursor, QFont, QFontMetricsF, QTextDocument
 from .text_safety import plain_text_tooltip
+from .operator_text import (
+    CompactListDelegate, ElidingLabel, configure_compact_list, elide_item_option,
+    wrap_popup_caption, wrap_popup_warning,
+)
 from .html_scene_capture import CAPTURE_TIMEOUT, capture_controls, validate_capture_values
 
 from PySide6.QtSvg import QSvgRenderer
@@ -274,6 +278,8 @@ from .operator_controls import (
     function_button_default_icon_color,
 )
 from .i18n import ApplicationLanguage, BUILTIN_LOCALES, DEFAULT_LOCALE, TranslationManager
+from .package_file_filters import hymnal_export_filename, hymnal_export_path
+from .hymnal_export_dialog import HymnalExportDialog
 from .interface_direction import apply_interface_direction, set_technical_text_direction
 from .qt_translations import install_qt_translations
 from .package_messages import package_error_text
@@ -317,7 +323,7 @@ from .application_appearance import (apply_application_appearance, load_applicat
 from .preview_appearance import load_preview_checkerboard, save_preview_checkerboard
 from .presentation_audio_routing import PresentationAudioDeviceControls, PresentationAudioWarning
 from .bible_alignment import active_alignment, secondary_focus_identity
-from .bible_selection import selector_notation, verse_choice, verse_identity
+from .bible_selection import explicit_chapter_reference, selector_notation, verse_choice, verse_identity
 from .bible_source_texts import original_text_candidates, resolve_original_text_sources
 from .reference_parser import (
     parse_reference_progress, parse_verse_selection, reference_error_text, saved_verse_selection, split_reference,
@@ -1048,20 +1054,22 @@ class LocaleDropList(QListWidget):
         super().dropEvent(event)
 
 
-class _QueueDividerDelegate(QStyledItemDelegate):
+class _QueueDividerDelegate(CompactListDelegate):
     """Draw operator-only queue section rules and Bible layout decorations."""
 
     BIBLE_LAYOUT_ROLE = Qt.ItemDataRole.UserRole + 1
     LIVE_ROLE = Qt.ItemDataRole.UserRole + 2
     EXTRA_STATUS_ROLE = Qt.ItemDataRole.UserRole + 3
+    STATUS_SUFFIX_ROLE = Qt.ItemDataRole.UserRole + 4
+
+    def __init__(self, parent):
+        super().__init__(parent, full_tooltip=True)
 
     def paint(self, painter, option, index):
         divider = index.data(Qt.ItemDataRole.UserRole)
         layout = index.data(self.BIBLE_LAYOUT_ROLE)
         live = index.data(self.LIVE_ROLE)
         extra_status = index.data(self.EXTRA_STATUS_ROLE)
-        if not (divider or layout or live or extra_status):
-            return super().paint(painter, option, index)
         opt = QStyleOptionViewItem(option)
         self.initStyleOption(opt, index)
         style = opt.widget.style() if opt.widget is not None else QApplication.style()
@@ -1073,10 +1081,12 @@ class _QueueDividerDelegate(QStyledItemDelegate):
                 # The model keeps the existing live prefix for accessibility.
                 opt.text = opt.text.removeprefix("▶ ")
             statuses = [icon for icon in (opt.icon, extra_status) if icon and not icon.isNull()]
-            opt.icon, opt.decorationSize = queue_row_decoration(
-                layout, ink, statuses, scale, live=live, rtl=opt.direction == Qt.LayoutDirection.RightToLeft,
-            )
-            opt.features |= QStyleOptionViewItem.ViewItemFeature.HasDecoration
+            if layout or live or extra_status:
+                opt.icon, opt.decorationSize = queue_row_decoration(
+                    layout, ink, statuses, scale, live=live, rtl=opt.direction == Qt.LayoutDirection.RightToLeft,
+                )
+                opt.features |= QStyleOptionViewItem.ViewItemFeature.HasDecoration
+            elide_item_option(opt, suffix=str(index.data(self.STATUS_SUFFIX_ROLE) or ""))
             style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, opt.widget)
             return
         title = opt.text
@@ -1131,6 +1141,7 @@ class ServiceQueueList(QListWidget):
         self.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
         self.setDefaultDropAction(Qt.DropAction.CopyAction)
         self._drag_row = -1
+        configure_compact_list(self)
         self.setItemDelegate(_QueueDividerDelegate(self))
 
     def startDrag(self, _supported_actions) -> None:
@@ -1954,8 +1965,11 @@ class _ServiceQueueThumbnailToolTip(QObject):
 
         self._caption_label = QLabel()
         self._caption_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._caption_label.setWordWrap(True)
-        self._caption_label.setMaximumWidth(QUEUE_THUMBNAIL_SIZE.width())
+        self._caption_label.setTextFormat(Qt.TextFormat.PlainText)
+        # Explicit Qt text layout supplies line breaks, including inside long
+        # unbroken titles. QLabel must not wrap those lines a second time.
+        self._caption_label.setWordWrap(False)
+        self._caption_label.setFixedWidth(QUEUE_THUMBNAIL_SIZE.width())
         layout.addWidget(self._caption_label)
 
         # Keep the exact watched QObject so eventFilter never has to ask the
@@ -2012,7 +2026,16 @@ class _ServiceQueueThumbnailToolTip(QObject):
         self._image_label.setPixmap(pixmap)
         list_item = self._queue_list.item(row)
         warning = list_item.toolTip() if list_item is not None else ""
-        self._caption_label.setText(str(caption or "") + ("\n\n" + warning if warning else ""))
+        title = list_item.text() if list_item is not None else str(caption or "")
+        suffix = str(list_item.data(_QueueDividerDelegate.STATUS_SUFFIX_ROLE) or "") if list_item is not None else ""
+        self._caption_label.ensurePolished()
+        width = max(1, self._caption_label.contentsRect().width() - 2 * self._caption_label.margin() - 4)
+        font = self._caption_label.font()
+        visible = wrap_popup_caption(font, title, width, suffix=suffix)
+        if warning:
+            visible += "\n\n" + wrap_popup_warning(font, warning, width)
+        self._caption_label.setText(visible)
+        self._caption_label.setAccessibleName(title + ("\n\n" + warning if warning else ""))
         self._popup.adjustSize()
 
         position = global_pos + QPoint(12, 12)
@@ -21312,7 +21335,7 @@ class SettingsDialog(QDialog):
             self._dialog_initial_path("media_import", library.root),
             self.translator.tr(
                 "media.supported_filter",
-                "Supported media ({supported});;Video files (*.mp4 *.webm *.ogv *.mov *.m4v);;Image files (*.png *.jpg *.jpeg *.webp *.gif *.svg);;HTML ZIP packages (*.zip);;All files (*)",
+                "Supported media ({supported});;Video files (*.mp4 *.webm *.ogv *.mov *.m4v);;Image files (*.png *.jpg *.jpeg *.webp *.gif *.svg);;HTML ZIP packages (*.chirho-html *.zip);;All files (*)",
                 supported=supported,
             ),
         )
@@ -21435,7 +21458,7 @@ class SettingsDialog(QDialog):
             self,
             self.translator.tr("media.package_updates.open", "Update HTML Packages…"),
             self._dialog_initial_path("media_html", library.root),
-            self.translator.tr("media.html_filter", "HTML ZIP packages (*.zip);;All files (*)"),
+            self.translator.tr("media.html_filter", "HTML ZIP packages (*.chirho-html *.zip);;All files (*)"),
         )
         if not filename:
             return
@@ -21486,7 +21509,7 @@ class SettingsDialog(QDialog):
             ),
             "html": self.translator.tr(
                 "media.html_filter",
-                "HTML ZIP packages (*.zip);;All files (*)",
+                "HTML ZIP packages (*.chirho-html *.zip);;All files (*)",
             ),
         }
         filename, _ = QFileDialog.getOpenFileName(
@@ -23211,7 +23234,7 @@ class SettingsDialog(QDialog):
         failed_formats: set[str] = set()
 
         for path in paths:
-            is_hymnal = path.suffix.casefold() == ".zip"
+            is_hymnal = path.suffix.casefold() in {".chirho-hymnal", ".zip"}
             try:
                 if is_hymnal:
                     (
@@ -23329,8 +23352,8 @@ class SettingsDialog(QDialog):
             ),
             self.translator.tr(
                 "hymns.import_file_types",
-                "Hymn files (*.md *.txt *.xml *.zip);;CRS hymn files (*.md *.txt);;"
-                "OpenLyrics files (*.xml);;CRS Hymnal archives (*.zip);;All files (*)",
+                "Hymn files (*.md *.txt *.xml *.chirho-hymnal *.zip);;CRS hymn files (*.md *.txt);;"
+                "OpenLyrics files (*.xml);;CRS Hymnal archives (*.chirho-hymnal *.zip);;All files (*)",
             ),
         )
         if not paths:
@@ -23386,47 +23409,50 @@ class SettingsDialog(QDialog):
             )
             return
 
-        labels = [display for display, _hymnal, _database in choices]
-        selected_label, accepted = QInputDialog.getItem(
-            self,
-            self.translator.tr(
-                "hymns.export_hymnal_title", "Export Hymnal"
-            ),
-            self.translator.tr(
-                "hymns.select_hymnal", "Select hymnal to export:"
-            ),
-            labels,
-            0,
-            False,
+        chooser = HymnalExportDialog(
+            [display for display, _hymnal, _database in choices], self.translator, self
         )
-        if not accepted or not selected_label:
+        try:
+            if chooser.exec() != QDialog.DialogCode.Accepted:
+                return
+            selected_index = chooser.selected_index()
+        finally:
+            chooser.deleteLater()
+        if selected_index is None:
             return
-
-        selected_index = labels.index(selected_label)
         _display, hymnal, database = choices[selected_index]
-        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", hymnal).strip(" .")
-        safe_name = safe_name or "Hymnal"
 
-        path, _ = QFileDialog.getSaveFileName(
+        path, selected_filter = QFileDialog.getSaveFileName(
             self,
             self.translator.tr(
                 "hymns.export_hymnal_title", "Export Hymnal"
             ),
             self._dialog_initial_path(
-                "hymnal_zip", Path.home() / "Downloads", f"{safe_name}.zip"
+                "hymnal_zip", Path.home() / "Downloads", hymnal_export_filename(hymnal)
             ),
             self.translator.tr(
                 "hymns.hymnal_zip_files",
-                "Hymnal archives (*.zip);;All files (*)",
+                "Hymnal archives (*.chirho-hymnal *.zip);;All files (*)",
             ),
         )
         if not path:
             return
-        self._remember_dialog_selection("hymnal_zip", path)
-
-        destination = Path(path)
-        if destination.suffix.casefold() != ".zip":
-            destination = destination.with_suffix(".zip")
+        destination = hymnal_export_path(path, selected_filter)
+        # A native save dialog may have confirmed a different filename before
+        # suffix normalization. Never silently overwrite the resolved target.
+        if destination != Path(path) and destination.exists():
+            answer = QMessageBox.question(
+                self,
+                self.translator.tr("hymns.export_hymnal_title", "Export Hymnal"),
+                QApplication.translate(
+                    "QFileDialog", "%1 already exists.\nDo you want to replace it?"
+                ).replace("%1", str(destination)),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+        self._remember_dialog_selection("hymnal_zip", str(destination))
 
         try:
             count = database.export_hymnal_zip(hymnal, destination)
@@ -31357,7 +31383,7 @@ class SettingsDialog(QDialog):
                 self.translator.tr("settings.templates.update_packages", "Update Packages…"),
                 self._dialog_initial_path("scene_packages", self.workspace.paths.imports),
                 self.translator.tr("settings.templates.package_filter",
-                    "Chi Rho Studio packages (*.chirho-background *.chirho-card *.zip)"),
+                    "Chi Rho Studio packages (*.chirho-background *.chirho-card *.chirho-bcc *.zip)"),
             )
         if not filename:
             return []
@@ -31409,7 +31435,7 @@ class SettingsDialog(QDialog):
             self._dialog_initial_path("scene_packages", fallback),
             self.translator.tr(
                 "settings.templates.package_filter",
-                "Chi Rho Studio packages (*.chirho-background *.chirho-card *.zip)",
+                "Chi Rho Studio packages (*.chirho-background *.chirho-card *.chirho-bcc *.zip)",
             ),
         )
         if not filenames:
@@ -32386,6 +32412,51 @@ class _HymnLibraryListWidget(QListWidget):
         # QAbstractItemView ignores wheel events at either end. Inside a
         # QScrollArea that lets the outer Hymn tab move under the pointer.
         event.accept()
+
+
+class _BibleBookCompleter(QCompleter):
+    """Accept the highlighted book, or the first visible choice, on Enter."""
+
+    book_accepted = Signal(str)
+
+    def eventFilter(self, watched, event) -> bool:
+        if event.type() == QEvent.Type.KeyPress and event.key() in (
+            Qt.Key.Key_Return, Qt.Key.Key_Enter,
+        ):
+            popup = self.popup()
+            if popup is not None and popup.isVisible() and (
+                watched is popup or watched is self.widget()
+            ):
+                index = popup.currentIndex()
+                if not index.isValid():
+                    index = popup.model().index(0, self.completionColumn())
+                if index.isValid():
+                    # This is a filtered completion-model index, not a
+                    # source-model index. Read the displayed choice directly.
+                    book = index.data(self.completionRole())
+                    popup.hide()
+                    self.book_accepted.emit(book)
+                    # Do not forward the same Enter to the passage submit
+                    # handler after accepting a book name.
+                    event.accept()
+                    return True
+        return super().eventFilter(watched, event)
+
+
+class _PassageReferenceLineEdit(QLineEdit):
+    """Complete shorthand references on focus departure, not Enter."""
+
+    focus_left = Signal()
+
+    def focusOutEvent(self, event) -> None:
+        super().focusOutEvent(event)
+        # The completion popup and changing applications are temporary focus
+        # transfers, not the operator finishing their passage entry.
+        if event.reason() not in (
+            Qt.FocusReason.PopupFocusReason,
+            Qt.FocusReason.ActiveWindowFocusReason,
+        ):
+            self.focus_left.emit()
 
 
 class MainWindow(TextTabMixin, QMainWindow):
@@ -37062,7 +37133,7 @@ class MainWindow(TextTabMixin, QMainWindow):
         help_menu.addAction(self._check_updates_action)
         help_menu.addSeparator()
         help_menu.addAction(self._action(
-            tr("menu.licenses_notices", "Licenses & Notices"),
+            tr("menu.licenses_notices", "Licenses & Notices").replace("&", "&&"),
             self.show_licenses_and_notices,
         ))
         help_menu.addAction(self._action(tr("menu.about", "About"), self.show_about))
@@ -37543,8 +37614,7 @@ class MainWindow(TextTabMixin, QMainWindow):
                 "selection.update_take_tooltip",
                 "Update and Take",
             ))
-        self.selection_editing_label = QLabel()
-        self.selection_editing_label.setWordWrap(True)
+        self.selection_editing_label = ElidingLabel()
         self.selection_editing_label.setStyleSheet("color: palette(midlight); font-weight: 600;")
         self.selection_editing_label.setVisible(False)
         queue_layout.addWidget(self.selection_editing_label, 0, 0, 1, 2)
@@ -39813,7 +39883,8 @@ class MainWindow(TextTabMixin, QMainWindow):
             self.i18n.tr("bible.passage_group", "Bible Passage")
         )
         passage_layout = QGridLayout(passage_group)
-        self.reference_search = QLineEdit()
+        self.reference_search = _PassageReferenceLineEdit()
+        self.reference_search.focus_left.connect(self._complete_passage_reference)
         self.reference_search.setPlaceholderText(
             self.i18n.tr(
                 "selection.reference_placeholder",
@@ -39825,12 +39896,13 @@ class MainWindow(TextTabMixin, QMainWindow):
         self.reference_search.textChanged.connect(self._quick_reference_text_changed)
 
         self.book_model = QStringListModel(self)
-        self.book_completer = QCompleter(self.book_model, self)
+        self.book_completer = _BibleBookCompleter(self.book_model, self)
         self.book_completer.setCaseSensitivity(Qt.CaseInsensitive)
         self.book_completer.setFilterMode(Qt.MatchStartsWith)
         self.book_completer.setCompletionMode(QCompleter.PopupCompletion)
-        self.book_completer.activated[str].connect(self._book_completion_selected)
         self.reference_search.setCompleter(self.book_completer)
+        self.book_completer.activated[str].connect(self._book_completion_selected)
+        self.book_completer.book_accepted.connect(self._book_completion_selected)
 
         self.book_combo = QComboBox()
         # The application-wide popup style makes this a bounded scrollable
@@ -40020,6 +40092,8 @@ class MainWindow(TextTabMixin, QMainWindow):
         sort_row.addWidget(self.hymn_filter_button)
 
         self.hymn_list = _HymnLibraryListWidget()
+        configure_compact_list(self.hymn_list)
+        self.hymn_list.setItemDelegate(CompactListDelegate(self.hymn_list))
         self.hymn_list.currentItemChanged.connect(self._hymn_selected)
         self.hymn_list.itemDoubleClicked.connect(
             lambda _item: self.add_hymn_next()
@@ -40042,7 +40116,7 @@ class MainWindow(TextTabMixin, QMainWindow):
 
         arrangement_group = QGroupBox(self.i18n.tr("hymns.arrangement", "Hymn Order"))
         arrangement_layout = QVBoxLayout(arrangement_group)
-        self.hymn_details = QLabel(
+        self.hymn_details = ElidingLabel(
             self.i18n.tr("hymns.select_prompt", "Select a hymn to arrange its sections.")
         )
         self.hymn_details.setTextFormat(Qt.TextFormat.PlainText)
@@ -40156,6 +40230,7 @@ class MainWindow(TextTabMixin, QMainWindow):
         library_group = QGroupBox(self.i18n.tr("media.library", "Media Library"))
         library_layout = QVBoxLayout(library_group)
         self.media_list = QListWidget()
+        configure_compact_list(self.media_list)
         self.media_list.currentItemChanged.connect(self._media_selected)
         self.media_list.itemDoubleClicked.connect(
             self._media_library_double_clicked
@@ -41417,6 +41492,7 @@ class MainWindow(TextTabMixin, QMainWindow):
                     "__default__",
                 )
                 self.hymn_title_page_combo.setEnabled(False)
+            self.hymn_details.setWordWrap(True)
             self.hymn_details.setText(
                 self.i18n.tr(
                     "hymns.empty_library_main",
@@ -41446,7 +41522,7 @@ class MainWindow(TextTabMixin, QMainWindow):
         hymnal = str(hymn.get("hymnal", "")).strip()
         if number:
             details.append(
-                f"{hymnal + ' ' if hymnal else ''}#{number}"
+                f"#{number}" + (f"  ·  {hymnal}" if hymnal else "")
             )
         author = str(hymn.get("author", "")).strip()
         if author:
@@ -41454,7 +41530,11 @@ class MainWindow(TextTabMixin, QMainWindow):
         language = str(hymn.get("language", "")).strip()
         if language:
             details.append(language)
-        self.hymn_details.setText("  ·  ".join(details))
+        self.hymn_details.setWordWrap(False)
+        self.hymn_details.setText(
+            "\n".join((details[0], "  ·  ".join(details[1:])))
+            if len(details) > 1 else details[0]
+        )
 
         for section in hymn.get("sections", []):
             item = QListWidgetItem(str(section.get("label", "Section")))
@@ -42319,7 +42399,7 @@ class MainWindow(TextTabMixin, QMainWindow):
                     for verse in database.verse_choices(primary[1], book, chapter):
                         combo.addItem(str(verse), verse)
                 self._set_bible_repair_combo(combo, value, str(value))
-            reference = str(item.get("reference", ""))
+            reference = explicit_chapter_reference(item)
             self.reference_search.setText(reference if selection is not None else reference.replace("–", "-"))
         finally:
             self._updating_selectors = previous_updating
@@ -42473,6 +42553,7 @@ class MainWindow(TextTabMixin, QMainWindow):
                 self.hymn_arrangement.setCurrentRow(0)
 
         if not library_match:
+            self.hymn_details.setWordWrap(True)
             self.hymn_details.setText(
                 self.i18n.tr(
                     "hymns.queued_copy_missing",
@@ -43156,8 +43237,7 @@ class MainWindow(TextTabMixin, QMainWindow):
         active_status_layout.setContentsMargins(0, 0, 0, 0)
         active_status_layout.setSpacing(8)
 
-        self.active_verse_label = QLabel(self.i18n.tr("preview.no_active", "No active passage"))
-        self.active_verse_label.setWordWrap(True)
+        self.active_verse_label = ElidingLabel(self.i18n.tr("preview.no_active", "No active passage"))
         self.active_verse_label.setMinimumHeight(36)
         self.active_verse_label.setStyleSheet(self._active_notice_style(False))
         active_status_layout.addWidget(self.active_verse_label, 1)
@@ -46090,7 +46170,7 @@ class MainWindow(TextTabMixin, QMainWindow):
         )
         repository_button.clicked.connect(self.open_project_repository)
         licenses_button = buttons.addButton(
-            self.i18n.tr("menu.licenses_notices", "Licenses & Notices"),
+            self.i18n.tr("menu.licenses_notices", "Licenses & Notices").replace("&", "&&"),
             QDialogButtonBox.ButtonRole.ActionRole,
         )
         licenses_button.clicked.connect(
@@ -46992,6 +47072,57 @@ class MainWindow(TextTabMixin, QMainWindow):
         finally:
             self._syncing_passage_controls = False
 
+    def _complete_passage_reference(self) -> None:
+        """Resolve book/chapter shorthand when the operator leaves Passage."""
+        if self._syncing_passage_controls or self._updating_selectors:
+            return
+        selected = self._current_bible_selection()
+        if selected is None:
+            return
+        try:
+            parts = split_reference(
+                self.reference_search.text(), self._available_books()
+            )
+            selection = (
+                parse_verse_selection(parts.passage_text)
+                if parts.passage_text else None
+            )
+        except ValueError:
+            # Empty, ambiguous, unavailable or unfinished input: leave intact.
+            return
+        if selection is not None and selection.kind != "whole_chapter":
+            # An explicit verse or range is already meaningful. Preserve it.
+            return
+
+        self._syncing_passage_controls = True
+        try:
+            previous_index = self.book_combo.currentIndex()
+            if not self._select_book_name(parts.book_name):
+                return
+            if selection is None:
+                if self.book_combo.currentIndex() == previous_index:
+                    # Quick Add may already have selected the book. Reset its
+                    # detailed selectors even when no index-change signal fires.
+                    self._book_changed()
+            else:
+                # A chapter alone means all of its available verses, not the
+                # first verse which the dropdowns initially select. Resolve
+                # through the same DB/verse-identity path used by Quick Add.
+                _, database, translation_id, _ = selected
+                try:
+                    item = database.select_passage(
+                        translation_id, str(self.book_combo.currentData()),
+                        selection.notation(),
+                    )
+                except ValueError:
+                    return
+                self._sync_passage_item_selectors(item)
+        finally:
+            self._syncing_passage_controls = False
+        # Format the actual selector endpoints (including source labels),
+        # never a hardcoded chapter length or assumed verse numbering.
+        self._sync_reference_from_selectors()
+
     def _book_completion_selected(self, text: str) -> None:
         try:
             parts = split_reference(text, self._available_books())
@@ -47020,6 +47151,8 @@ class MainWindow(TextTabMixin, QMainWindow):
         self.reference_search.setCursorPosition(len(normalized))
 
         if not parts.passage_text:
+            # Enter completes the book name for continued chapter/verse entry.
+            # Only focus departure or a Queue Action expands book-only text.
             self.statusBar().showMessage(
                 self.i18n.tr("status.book_completed", "Book completed as {book}. Type a chapter or range.", book=parts.book_name),
                 3000,
@@ -47043,6 +47176,11 @@ class MainWindow(TextTabMixin, QMainWindow):
             self.reference_search.text(),
             self._available_books(),
         )
+        if not parts.passage_text or parse_verse_selection(parts.passage_text).kind == "whole_chapter":
+            # Keyboard submission may occur without a Passage focus change.
+            # Use the identical completion path as clicking Queue Actions.
+            self._complete_passage_reference()
+            parts = split_reference(self.reference_search.text(), self._available_books())
         if not parts.passage_text:
             self.reference_search.setText(f"{parts.book_name} ")
             raise ValueError(
@@ -47826,7 +47964,8 @@ class MainWindow(TextTabMixin, QMainWindow):
                 "item": self.i18n.tr("queue.type_item", "Item"),
             }
             label = labels.get(content_type, content_type.capitalize())
-        reference = item.get("reference") or self.i18n.tr("queue.untitled", "Untitled")
+        reference = (explicit_chapter_reference(item) if content_type == "bible"
+                     else item.get("reference")) or self.i18n.tr("queue.untitled", "Untitled")
         opening = " ★" if content_type == "bible" and bool(item.get("opening_passage", False)) else ""
         return f"[{label}] {reference}{opening}"
 
@@ -50079,12 +50218,17 @@ class MainWindow(TextTabMixin, QMainWindow):
             media_issue = self._queue_media_repairs.get(id(queued))
             newer_bake = newer_named_bake(queued, self.media_library)
             label = self._queue_label(queued)
+            suffix = " ★" if (str(queued.get("type", "")).casefold() == "bible"
+                               and queued.get("opening_passage")) else ""
+            status = ""
             if row == self.current_queue_index:
                 label = f"▶ {label}"
                 if end_reached:
-                    label += self.i18n.tr("queue.end_reached", " — END REACHED")
+                    status = self.i18n.tr("queue.end_reached", " — END REACHED")
             elif row == next_row:
-                label += self.i18n.tr("queue.up_next", " — UP NEXT")
+                status = self.i18n.tr("queue.up_next", " — UP NEXT")
+            label += status
+            suffix += status
             list_item = self.queue_list.item(row)
             if list_item is not None:
                 list_item.setData(Qt.ItemDataRole.UserRole, str(queued.get("type", "")).casefold() == "divider")
@@ -50094,6 +50238,7 @@ class MainWindow(TextTabMixin, QMainWindow):
                     if queued.get("display_mode") in {"parallel", "original"}:
                         layout = "side_by_side" if queued.get("parallel_layout") == "side_by_side" else "stacked"
                 list_item.setData(_QueueDividerDelegate.LIVE_ROLE, row == self.current_queue_index)
+                list_item.setData(_QueueDividerDelegate.STATUS_SUFFIX_ROLE, suffix)
                 list_item.setData(_QueueDividerDelegate.BIBLE_LAYOUT_ROLE, layout)
                 list_item.setData(_QueueDividerDelegate.EXTRA_STATUS_ROLE,
                                   self._queue_newer_bake_icon if newer_bake and (issues or media_issue) else None)
@@ -53187,13 +53332,10 @@ def run() -> int:
     if "--crs-presentation-child" in sys.argv:
         from .presentation_process import run as run_presentation
         return run_presentation()
+    from .launch_request import plan_argument
+    from .single_instance import SingleInstance
+
     app = QApplication(sys.argv)
-    initialize_windows_https()
-    _configure_combo_box_popups(app)
-    from .combo_wheel_guard import install_combo_wheel_guard
-    install_combo_wheel_guard(app)
-    apply_application_appearance(app, "dark")
-    app.setQuitOnLastWindowClosed(True)
     app.setApplicationName("Chi Rho Studio")
     app.setOrganizationName("Chi Rho Studio")
 
@@ -53203,11 +53345,106 @@ def run() -> int:
         if getattr(sys, "frozen", False)
         else resource_root
     )
+    language = ApplicationLanguage(application_root)
+    instance = None
+    try:
+        try:
+            launch_path, restart_args = plan_argument(sys.argv[1:])
+            instance = SingleInstance()
+            if not instance.start(launch_path):
+                return 0
+        except (OSError, ValueError) as error:
+            translator = TranslationManager(resource_root / "locales", language.startup_locale)
+            QMessageBox.warning(
+                None,
+                translator.tr("app.title", "Chi Rho Studio"),
+                translator.tr(
+                    "app.instance_launch_failed",
+                    "Chi Rho Studio could not complete this launch request. "
+                    "If it is already open, use its Open Service Plan command.\n\n{details}",
+                    details=str(error),
+                ),
+            )
+            return 1
+        return _run_primary_operator(
+            app, resource_root, application_root, language, instance, restart_args
+        )
+    finally:
+        if instance is not None:
+            instance.close()
+
+
+def _attach_launch_requests(window: MainWindow, instance) -> QTimer:
+    """Drain the FIFO only when the existing Open workflow can safely run."""
+    from .windows_foreground import activate_native_window
+
+    timer = QTimer(window)
+    timer.setInterval(100)
+    instance.accepting_requests = lambda: not (
+        window._shutdown_in_progress or window._restart_in_progress
+        or getattr(window, "_close_prompt_active", False)
+        or getattr(window, "_download_shutdown_pending", False)
+    )
+
+    def dispatch() -> None:
+        if not instance.pending:
+            return
+        if (
+            not window._startup_output_warmup_finished
+            or window._service_plan_open_active
+            or window._service_plan_save_thread is not None
+            or window._service_plan_load_thread is not None
+            or window._loading_session
+            or window._shutdown_in_progress
+            or window._restart_in_progress
+            or getattr(window, "_download_shutdown_pending", False)
+            or getattr(window, "_close_prompt_active", False)
+            or QApplication.activeModalWidget() is not None
+            or QApplication.activePopupWidget() is not None
+            or not window.isEnabled()
+        ):
+            return
+        path = instance.pending.popleft()
+        timer.stop()
+        try:
+            if window.isMinimized():
+                window.setWindowState(
+                    window.windowState() & ~Qt.WindowState.WindowMinimized
+                )
+            window.show()
+            window.raise_()
+            window.activateWindow()
+            # A secondary Explorer launch can transfer its foreground privilege
+            # to this process. Ask Windows directly before opening any dialogs.
+            native_activated = activate_native_window(window)
+            if not native_activated and not window.isActiveWindow():
+                QApplication.alert(window, 3000)
+            if path is not None:
+                window._open_service_plan_path(path)
+        finally:
+            if not window._shutdown_in_progress:
+                timer.start()
+
+    timer.timeout.connect(dispatch)
+    timer.start()
+    return timer
+
+
+def _run_primary_operator(
+    app: QApplication, resource_root: Path, application_root: Path,
+    language: ApplicationLanguage, instance, restart_args: list[str],
+) -> int:
+    initialize_windows_https()
+    _configure_combo_box_popups(app)
+    from .combo_wheel_guard import install_combo_wheel_guard
+    install_combo_wheel_guard(app)
+    apply_application_appearance(app, "dark")
+    app.setQuitOnLastWindowClosed(True)
+
     icon_path = resource_root / "assets" / "chi_rho_studio_icon.png"
     if icon_path.is_file():
         app.setWindowIcon(QIcon(str(icon_path)))
 
-    language = ApplicationLanguage(application_root)
     workspace = _open_startup_workspace(application_root, language)
     if workspace is None:
         return 1
@@ -53225,7 +53462,9 @@ def run() -> int:
     # Let the visible Preview/output renderer sit on Transparent Blank for one
     # second of real event-loop time, then restore the configured startup item.
     window.arm_startup_output_warmup(1000)
+    launch_timer = _attach_launch_requests(window, instance)
     exit_code = app.exec()
+    launch_timer.stop()
     cancel_download_workers(wait=True)
 
     # Replace this process rather than launching a detached replacement.  The
@@ -53238,13 +53477,16 @@ def run() -> int:
             sys.stdout.flush()
             sys.stderr.flush()
             os.chdir(resource_root)
+            # A restart must not replay an already consumed shell-open argument.
+            # Release ownership only after the old operator has shut down.
+            instance.close()
             if getattr(sys, "frozen", False):
-                argv = [sys.executable, *sys.argv[1:]]
+                argv = [sys.executable, *restart_args]
             else:
                 argv = [
                     sys.executable,
                     str(resource_root / "app.py"),
-                    *sys.argv[1:],
+                    *restart_args,
                 ]
             os.execv(sys.executable, argv)
         except OSError as error:

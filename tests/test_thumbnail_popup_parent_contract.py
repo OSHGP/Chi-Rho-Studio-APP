@@ -11,9 +11,10 @@ from PySide6.QtCore import QEvent, QObject, QPoint, QSize, Qt
 from PySide6.QtGui import QGuiApplication, QPixmap
 from PySide6.QtWidgets import QApplication, QComboBox, QFrame, QLabel, QListWidget, QVBoxLayout, QWidget
 from shiboken6 import isValid
+from chi_rho_studio.operator_text import wrap_popup_caption, wrap_popup_warning
 
 ROOT = Path(__file__).resolve().parents[1]
-TREE = ast.parse((ROOT / 'chi_rho_studio/main_window.py').read_text())
+TREE = ast.parse((ROOT / 'chi_rho_studio/main_window.py').read_text(encoding='utf-8'))
 CLASSES = [n for n in TREE.body if isinstance(n, ast.ClassDef) and n.name in
            {'_SceneImageThumbnailToolTip', '_ServiceQueueThumbnailToolTip'}]
 NAMESPACE = dict(globals(), SCENE_IMAGE_THUMBNAIL_SIZE=QSize(320, 180), QUEUE_THUMBNAIL_SIZE=QSize(320, 180))

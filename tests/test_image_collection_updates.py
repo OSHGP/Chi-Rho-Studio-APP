@@ -63,6 +63,20 @@ class ImageUpdateTests(unittest.TestCase):
                 item=reloaded.get_scene_image(now[chosen]['package_type'],c.item_id)
                 self.assertEqual(item['name'],'<b>Sunday</b>');self.assertEqual(item['collection_version'],'2.0.0')
 
+    def test_named_collection_update(self):
+        self.manager.install_image_collection(self.archive())
+        legacy = self.archive('2.0.0', color='blue')
+        named = legacy.with_suffix('.CHIRHO-BCC')
+        named.write_bytes(legacy.read_bytes())
+        self.assertTrue(is_image_collection(named))
+        session = self.session(named)
+        candidates = session.candidates()
+        self.assertEqual(len(candidates), 2)
+        result = session.apply(candidates)
+        self.assertEqual(set(result['updated_ids']), {candidate.item_id for candidate in candidates})
+        self.assertTrue(all(item['collection_version'] == '2.0.0'
+                            for item in self.manager._read_image_library()['items']))
+
     def test_cancel_and_no_matching_images_do_not_mutate(self):
         self.manager.install_image_collection(self.archive())
         before=self.snapshot();s=self.session(self.archive('2.0.0',collection='other.images'))

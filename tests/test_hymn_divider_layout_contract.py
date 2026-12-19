@@ -6,12 +6,14 @@ import unittest
 from test_media_divider_layout_contract import ns as media_ns, app
 from PySide6.QtWidgets import QLabel, QLineEdit, QMenu, QListWidget, QGroupBox, QVBoxLayout, QCheckBox
 from PySide6.QtGui import QAction
+from chi_rho_studio.operator_text import CompactListDelegate, ElidingLabel
 
 source = Path(__file__).resolve().parents[1] / 'chi_rho_studio/main_window.py'
 tree = ast.parse(source.read_text(encoding='utf-8'))
 node = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_hymn_tab')
 ns = dict(media_ns, QLabel=QLabel, QLineEdit=QLineEdit, QAction=QAction,
           FilterChecklistMenu=QMenu, _HymnLibraryListWidget=QListWidget,
+          CompactListDelegate=CompactListDelegate, ElidingLabel=ElidingLabel,
           _configure_compact_button=lambda *args, **kwargs: None)
 exec(compile(ast.Module(body=[node], type_ignores=[]), str(source), 'exec'), ns)
 

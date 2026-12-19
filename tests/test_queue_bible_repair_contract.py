@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import unittest
 
 from chi_rho_studio import queue_bible_health as health
-from chi_rho_studio.bible_selection import selector_notation, verse_choice
+from chi_rho_studio.bible_selection import explicit_chapter_reference, selector_notation, verse_choice
 from chi_rho_studio.database import BibleDatabase
 from chi_rho_studio.reference_parser import saved_verse_selection
 from chi_rho_studio.service_plans import (
@@ -20,7 +20,7 @@ from chi_rho_studio.service_plans import (
 ROOT = Path(__file__).resolve().parents[1]
 
 def load_methods(namespace):
-    tree = ast.parse((ROOT / 'chi_rho_studio/main_window.py').read_text())
+    tree = ast.parse((ROOT / 'chi_rho_studio/main_window.py').read_text(encoding='utf-8'))
     main = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == 'MainWindow')
     names = {'_set_bible_repair_field', '_set_bible_repair_combo', '_clear_bible_queue_repair',
              '_populate_bible_repair_passage', '_refresh_bible_repair_fields', '_load_bible_queue_item_into_editor',
@@ -37,7 +37,8 @@ def load_methods(namespace):
                      PACKAGED_BIBLE_UNAVAILABLE=PACKAGED_BIBLE_UNAVAILABLE,
                      PACKAGED_PARALLEL_BIBLE_UNAVAILABLE=PACKAGED_PARALLEL_BIBLE_UNAVAILABLE,
                      saved_verse_selection=saved_verse_selection,
-                     selector_notation=selector_notation, verse_choice=verse_choice)
+                     selector_notation=selector_notation, verse_choice=verse_choice,
+                     explicit_chapter_reference=explicit_chapter_reference)
     exec(compile(ast.Module(body=nodes, type_ignores=[]), str(ROOT / 'chi_rho_studio/main_window.py'), 'exec'), namespace)
     return type('EditorHarness', (), {name: namespace[name] for name in names})
 
@@ -150,6 +151,15 @@ class EditorTests(Fixture):
         self.assertTrue(self.editor.opening_passage_check.isChecked())
         self.assertFalse(self.editor.bible_queue_repair_notice.isHidden())
         self.assertEqual(self.item, before)
+    def test_whole_chapter_recall_without_original_bible_uses_snapshot(self):
+        item = self.database.select_passage(1, 'JHN', '3')
+        item['translation'] = 'OLD'
+        before = copy.deepcopy(item)
+        self.editor._load_bible_queue_item_into_editor(item)
+        self.assertEqual(self.editor.reference_search.text(), 'John 3:1-21')
+        self.assertIsNone(self.editor.translation_combo.currentData())
+        self.assertEqual(item, before)
+
     def test_replacement_bible_restores_range_and_localized_book(self):
         self.editor._load_bible_queue_item_into_editor(self.item)
         self.editor._set_combo_data(self.editor.translation_combo, ('host', 2))

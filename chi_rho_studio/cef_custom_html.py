@@ -954,6 +954,7 @@ class CefCustomHtmlSession(QObject):
         self._async_shutdown_pending = False
         self._async_shutdown_timers = ()
         self._pcm_capture = False
+        self._pcm_capture_failed = False
         self._audio_muted = False
         self._audio_volume = 100
         self._first_frame_seen = False
@@ -1239,6 +1240,11 @@ class CefCustomHtmlSession(QObject):
             "--autoplay-policy=no-user-gesture-required",
             "--disable-features=OptimizationGuideOnDeviceModel,OptimizationGuideModelExecution,LogOnDeviceMetricsOnStartup,OptimizationHints",
         ]
+        if self._pcm_capture_failed:
+            # No authenticated PCM endpoint is available. Disable Chromium's
+            # physical audio output from process launch; the normal mute
+            # commands also remain asserted, including after navigation.
+            args.append("--disable-audio-output")
         if self.session_name == "queue-thumbnail":
             args.append("--queue-thumbnail-repaint")
         if self.package_only:
@@ -2293,7 +2299,7 @@ class CefCustomHtmlManager(QObject):
         self.presentation_scene_session.set_audio_muted(True)
         self.presentation_audio = presentation_audio(state)
         self.presentation_audio.configure_output_device(self.workspace_root)
-        self.presentation_audio.errorMessage.connect(self._session_error)
+        self.presentation_audio.errorMessage.connect(self._audio_error)
         self.presentation_audio.capture(self.session, "html")
         self.presentation_audio.capture(self.presentation_scene_session, "scene")
         self.media_preview_audio = PresentationAudio(
@@ -2302,7 +2308,7 @@ class CefCustomHtmlManager(QObject):
         self.media_preview_audio.configure_output_device(
             self.workspace_root, filename="preview_audio.ini"
         )
-        self.media_preview_audio.errorMessage.connect(self._session_error)
+        self.media_preview_audio.errorMessage.connect(self._audio_error)
         self._external_presentations = set()
         self._hosts: list[CefCompositeSceneHost] = []
         self._scene_sessions: dict[CefCompositeSceneHost, CefCustomHtmlSession] = {}
@@ -2984,6 +2990,12 @@ class CefCustomHtmlManager(QObject):
                 host.clear_custom_frame()
             except RuntimeError:
                 self.unregister_host(host)
+
+    def _audio_error(self, message: str) -> None:
+        # Audio can fail while this manager is still being constructed.
+        # Do not consume or depend on the separate CEF helper warning state.
+        print(f"[CRS AUDIO] ERROR {message}")
+        self.statusMessage.emit(message)
 
     def _session_error(self, message: str) -> None:
         if not self._missing_helper_reported:

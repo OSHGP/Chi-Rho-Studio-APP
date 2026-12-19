@@ -10,11 +10,11 @@ from typing import Any
 
 from . import application_settings
 from .download_messages import DownloadValidationError
+from .package_file_filters import with_package_filter_alias
 
 DEFAULT_LOCALE = "en-US"
 BUILTIN_LOCALES = frozenset({"en-US"})
 LOCALE_FORMAT_VERSION = 3
-
 
 def _locale_code(value: object) -> str | None:
     if isinstance(value, str) and value and value == value.strip() and not any(
@@ -368,6 +368,7 @@ class TranslationManager:
             value = default if default is not None else key
         text = str(value)
         try:
-            return text.format(**values)
+            text = text.format(**values)
         except (KeyError, ValueError):
-            return text
+            pass
+        return with_package_filter_alias(key, text)

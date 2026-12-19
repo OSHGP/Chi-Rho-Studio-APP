@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import Mock
 from PySide6.QtTest import QTest
+from chi_rho_studio.operator_text import CompactListDelegate, elide_item_option
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import Qt, Signal, QPoint
 from PySide6.QtGui import QPalette, QFontMetricsF, QPixmap
@@ -12,7 +13,7 @@ from PySide6.QtWidgets import (QApplication, QStyledItemDelegate, QStyleOptionVi
     QStyle, QListWidget, QListWidgetItem, QWidget, QLineEdit)
 
 ROOT = Path(__file__).resolve().parents[1]
-tree = ast.parse((ROOT / 'chi_rho_studio/main_window.py').read_text())
+tree = ast.parse((ROOT / 'chi_rho_studio/main_window.py').read_text(encoding='utf-8'))
 node = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == '_QueueDividerDelegate')
 ns = dict(globals())
 exec(compile(ast.Module(body=[node], type_ignores=[]), 'production', 'exec'), ns)

@@ -26,6 +26,14 @@ class PresentationAudioWarning(QLabel):
 
     def refresh(self):
         tr = self.translator.tr
+        if getattr(self.output, "capture_failed", False):
+            self.setText(tr(
+                "settings.audio.capture_unavailable",
+                "Some browser audio is unavailable because its listener could not start. "
+                "Restart Chi Rho Studio to retry.",
+            ))
+            self.show()
+            return
         reason = self.output.device_status
         if reason == "pending":
             self.setText(tr(

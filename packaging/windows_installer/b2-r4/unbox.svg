@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="1024"
+   height="1024"
+   viewBox="0 0 270.93333 270.93333"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   inkscape:export-filename="../../python/Chi-Rho-Studio/github/assets/chi_rho_studio_icon.png"
+   inkscape:export-xdpi="132.4"
+   inkscape:export-ydpi="132.4"
+   sodipodi:docname="unbox.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <title
+     id="title1">Chi Rho Studio -- Square Emblem</title>
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#eeeeee"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="0.52103366"
+     inkscape:cx="501.88696"
+     inkscape:cy="561.38408"
+     inkscape:window-width="1920"
+     inkscape:window-height="1008"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer3" />
+  <defs
+     id="defs1">
+    <linearGradient
+       id="linearGradient2"
+       inkscape:collect="always">
+      <stop
+         style="stop-color:#6b532c;stop-opacity:1;"
+         offset="0.52043867"
+         id="stop3" />
+      <stop
+         style="stop-color:#997d4e;stop-opacity:1;"
+         offset="0.56324971"
+         id="stop5" />
+      <stop
+         style="stop-color:#c8a770;stop-opacity:1;"
+         offset="0.69002301"
+         id="stop4" />
+    </linearGradient>
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect16"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,15.875,0,1 @ F,0,0,1,0,15.875,0,1 @ F,0,0,1,0,15.875,0,1 @ F,0,0,1,0,15.875,0,1"
+       radius="60"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <inkscape:path-effect
+       effect="fillet_chamfer"
+       id="path-effect15"
+       is_visible="true"
+       lpeversion="1"
+       nodesatellites_param="F,0,0,1,0,15.875,0,1 @ F,0,0,1,0,15.875,0,1 @ F,0,0,1,0,15.875,0,1 @ F,0,0,1,0,15.875,0,1"
+       radius="60"
+       unit="px"
+       method="auto"
+       mode="F"
+       chamfer_steps="1"
+       flexible="false"
+       use_knot_distance="true"
+       apply_no_radius="true"
+       apply_with_radius="true"
+       only_selected="false"
+       hide_knots="false" />
+    <rect
+       x="59.737377"
+       y="114.39322"
+       width="6.0488672"
+       height="28.558584"
+       id="rect6" />
+    <rect
+       x="71.929375"
+       y="113.7678"
+       width="62.879135"
+       height="89.766617"
+       id="rect5" />
+    <rect
+       x="397.81726"
+       y="459.93491"
+       width="19.824781"
+       height="33.041302"
+       id="rect4" />
+    <linearGradient
+       inkscape:collect="always"
+       xlink:href="#linearGradient2"
+       id="linearGradient3"
+       x1="140.42809"
+       y1="71.617249"
+       x2="140.42809"
+       y2="272.83862"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <g
+     inkscape:groupmode="layer"
+     id="layer3"
+     inkscape:label="Layer 2">
+    <g
+       id="g6"
+       transform="matrix(1.1415143,0,0,1.1415143,-19.170471,-7.4476059)">
+      <g
+         id="g1"
+         transform="matrix(0.69824107,0,0,0.69824107,40.878278,8.6952853)">
+        <g
+           inkscape:groupmode="layer"
+           id="layer4"
+           inkscape:label="Layer 3"
+           transform="translate(-95.779167,6.8791667)" />
+        <path
+           style="display:inline;fill:#d4af37;fill-opacity:1;stroke:#d4af37;stroke-width:4;stroke-linecap:round;stroke-dasharray:none;stroke-opacity:1"
+           id="rect14"
+           width="91.549004"
+           height="91.549324"
+           x="171.97742"
+           y="50.798248"
+           inkscape:path-effect="#path-effect16"
+           sodipodi:type="rect"
+           d="m 187.85242,50.798248 59.799,0 a 15.875,15.875 45 0 1 15.875,15.875 v 59.799322 a 15.875,15.875 135 0 1 -15.875,15.875 h -59.799 a 15.875,15.875 45 0 1 -15.875,-15.875 V 66.673248 a 15.875,15.875 135 0 1 15.875,-15.875 z"
+           transform="matrix(2.8355433,0,0,2.8355433,-481.97833,-138.37)"
+           sodipodi:insensitive="true" />
+        <path
+           id="rect14-3"
+           style="display:inline;fill:#002366;fill-opacity:1;stroke-width:4.055;stroke-linecap:round"
+           d="m 187.85242,50.798248 h 59.79932 a 15.875,15.875 45 0 1 15.875,15.875 v 59.799322 a 15.875,15.875 135 0 1 -15.875,15.875 h -59.79932 a 15.875,15.875 45 0 1 -15.875,-15.875 V 66.673248 a 15.875,15.875 135 0 1 15.875,-15.875 z"
+           inkscape:path-effect="#path-effect15"
+           inkscape:original-d="m 171.97742,50.798248 h 91.54932 v 91.549322 h -91.54932 z"
+           transform="matrix(2.7661818,0,0,2.7661818,-466.87517,-131.67156)"
+           sodipodi:insensitive="true" />
+        <path
+           id="text1-1"
+           style="font-size:16.9333px;line-height:1.25;font-family:Serif;-inkscape-font-specification:Serif;text-align:center;text-anchor:middle;display:inline;fill:#d4af37;fill-opacity:1;stroke-width:3.17102"
+           d="m 116.347,23.573757 v 13.1627 h 1.70855 c 2.97858,0 5.51889,1.35841 7.62142,4.07478 2.10253,2.50741 3.15347,8.67187 3.15347,18.49256 V 119.44559 L 86.304002,76.919157 c -6.94429,-6.94429 -10.55965,-12.04611 -10.84596,-15.30582 -0.43404,-3.40747 0.40216,-6.16479 2.50838,-8.27099 l 1.2083,-1.20741 -9.30836,-9.30836 -27.039787,27.03977 9.30838,9.30838 1.20739,-1.20832 c 2.1062,-2.10616 4.86354,-2.94242 8.27101,-2.50838 3.25973,0.2863 8.361547,3.9017 15.305797,10.84597 l 49.162678,49.162673 -49.162678,49.16266 c -6.94427,6.94429 -12.120547,10.63326 -15.528027,11.0673 -3.25971,0.28628 -5.9426,-0.62354 -8.04878,-2.72971 l -1.20739,-1.20741 -9.30838,9.30836 27.039787,27.03889 9.30836,-9.30836 -1.2083,-1.20741 c -2.10622,-2.1062 -3.016,-4.78906 -2.72972,-8.04877 0.43407,-3.40746 4.12302,-8.58377 11.0673,-15.52804 l 42.526438,-42.52644 v 60.14089 c 0,9.82068 -1.05094,16.09019 -3.15347,18.80658 -2.10253,2.50737 -4.64284,3.75987 -7.62142,3.75987 H 116.347 v 13.1645 h 38.23934 v -13.1645 h -1.70765 c -2.97862,0 -5.51979,-1.2525 -7.62232,-3.75987 -2.10249,-2.71637 -3.15347,-8.98589 -3.15347,-18.80658 v -60.14089 l 42.52643,42.52644 c 6.94428,6.94427 10.63326,12.12055 11.0673,15.52804 0.28628,3.25971 -0.62354,5.94258 -2.72971,8.04877 l -1.20831,1.20741 9.30837,9.30836 27.03978,-27.03978 -9.30836,-9.30837 -1.20741,1.20831 c -2.10619,2.10621 -4.78906,3.01599 -8.04877,2.72971 -3.40746,-0.43409 -8.58376,-4.12302 -15.52804,-11.0673 l -49.16267,-49.16266 49.16267,-49.162673 c 6.94427,-6.94429 12.0461,-10.55964 15.30581,-10.84597 3.40748,-0.43404 6.1648,0.40218 8.271,2.50838 l 1.20741,1.20832 9.30836,-9.30838 -27.03978,-27.03977 -9.30837,9.30836 1.20831,1.20741 c 2.10617,2.10618 2.94243,4.86354 2.50839,8.27099 -0.2863,3.25975 -3.9017,8.36155 -10.84598,15.30582 l -42.52462,42.524623 v -2.48319 h -0.002 V 59.303797 c 0,-20.33635 0.34131,-21.02344 5.77522,-21.02344 h 6.24397 c 6.20649,0 16.97357,-1.35971 16.97357,11.51938 0,5.530344 -7.89332,13.66507 -24.21728,21.42908 l -1.85742,2.926363 c 9.15024,-1.29163 18.218,-7.30697 23.44208,-11.06495 12.12923,-10.03373 11.6593,-17.861852 9.35656,-26.455813 -1.76793,-6.598006 -10.00169,-12.60695 -18.48105,-12.88792 l -5.2129,-0.17184 -14.04983,-9e-4 z"
+           sodipodi:nodetypes="ccscscsccccccccccccsccccccccscsccccscscsccccccccsccccccccccscccsssscccscccc" />
+      </g>
+      <g
+         id="g5"
+         transform="translate(-4.961411)">
+        <rect
+           style="fill:url(#linearGradient3);stroke:#000000;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+           id="rect1"
+           width="200.32893"
+           height="137.94257"
+           x="40.263611"
+           y="103.25665" />
+        <rect
+           style="fill:#c8a770;fill-opacity:1;stroke:#000000;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none"
+           id="rect2"
+           width="200.32892"
+           height="68.971291"
+           x="40.263611"
+           y="103.25665" />
+      </g>
+    </g>
+  </g>
+  <metadata
+     id="metadata1">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:title>Chi Rho Studio -- Square Emblem</dc:title>
+        <dc:date>2026</dc:date>
+        <dc:creator>
+          <cc:Agent>
+            <dc:title>OSHGP</dc:title>
+          </cc:Agent>
+        </dc:creator>
+        <dc:source>Inspired by early Christian Chi Rho stone carvings</dc:source>
+        <dc:relation>Chi Rho Studio</dc:relation>
+        <dc:subject>
+          <rdf:Bag>
+            <rdf:li>Chi Rho</rdf:li>
+            <rdf:li>Christogram</rdf:li>
+            <rdf:li>Christian</rdf:li>
+            <rdf:li>Chi Rho Studio</rdf:li>
+            <rdf:li>OSHGP</rdf:li>
+          </rdf:Bag>
+        </dc:subject>
+        <dc:identifier>chirho-studio-square-logo</dc:identifier>
+        <dc:publisher>
+          <cc:Agent>
+            <dc:title>OSHGP</dc:title>
+          </cc:Agent>
+        </dc:publisher>
+        <dc:rights>
+          <cc:Agent>
+            <dc:title>© 2026 OSHGP. Copyright claimed only in original artwork, not the historical Chi Rho symbol</dc:title>
+          </cc:Agent>
+        </dc:rights>
+        <dc:description>Chi Rho Studio - Square Emblem
+
+The official square emblem of Chi Rho Studio, featuring the ancient Christian Chi Rho monogram, formed from the Greek letters Chi (Χ) and Rho (Ρ), the first two letters of Χριστός (Christ) in Greek.
+
+Inspired by early Christian Christograms and stone carvings, the design incorporates intersecting letterforms and a circular, wheel-like composition. Gold elements contrast against a deep navy background, enclosed within a rounded-square border.
+
+This version serves as the primary application emblem for Chi Rho Studio, a free and open-source Christian presentation application developed by OSHGP.
+
+Historical and Copyright Notice:
+
+The Chi Rho is an ancient Christian symbol belonging to the shared historical and religious heritage of Christianity. OSHGP claims no ownership of the traditional monogram itself. Any copyright claim is limited to original artistic elements of this particular rendering.
+</dc:description>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+</svg>

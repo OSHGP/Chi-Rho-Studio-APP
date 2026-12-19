@@ -44,6 +44,8 @@ from .html_scene_values import (
 
 MEDIA_LIBRARY_FORMAT = "chi-rho-media-library"
 MEDIA_LIBRARY_VERSION = 1
+# Reserve room for workspace roots, extensions, and nested package resources.
+MAX_GENERATED_MEDIA_SLUG = 32
 VALID_MEDIA_KINDS = {"video", "image", "html"}
 VIDEO_EXTENSIONS = {".mp4", ".webm", ".ogv", ".mov", ".m4v"}
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"}
@@ -60,7 +62,7 @@ HTML_SCENE_AUDIO_EXTENSIONS = {
     ".wav",
 }
 HTML_EXTENSIONS = {".html", ".htm"}
-HTML_PACKAGE_EXTENSIONS = {".zip"}
+HTML_PACKAGE_EXTENSIONS = {".zip", ".chirho-html"}
 
 
 class MediaLibraryError(RuntimeError):
@@ -382,6 +384,13 @@ def _normalize_video_defaults(value: object) -> dict:
 def _safe_slug(value: str, fallback: str = "media") -> str:
     slug = re.sub(r"[^A-Za-z0-9._-]+", "-", str(value)).strip(".-_").lower()
     return slug or fallback
+
+
+def _managed_slug(value: str, fallback: str = "media", *, suffix: str = "") -> str:
+    """Bound only new filesystem names, never stored IDs or display titles."""
+    budget = MAX_GENERATED_MEDIA_SLUG - len(suffix)
+    slug = _safe_slug(value, fallback)[:budget].rstrip(".-_") or fallback
+    return slug + suffix
 
 
 def _portable_relative(value: str, label: str) -> str:
@@ -1875,12 +1884,20 @@ class MediaLibrary(NamedBakeLibraryMixin):
         prefix = f"Missing {names.get(item.get('kind'), 'Media')}" if item.get("missing") else names.get(item.get("kind"), "Media")
         return f"[{prefix}] {item.get('title') or 'Untitled'}"
 
-    def _new_id(self, title: str) -> str:
-        base = _safe_slug(title)
+    def _new_id(self, title: str, *, suffix: str = "") -> str:
+        base = _managed_slug(title, suffix=suffix)
         while True:
             candidate = f"{base}-{uuid.uuid4().hex[:8]}"
             if candidate not in self._items:
                 return candidate
+
+    def _new_staging_path(self, operation: str, item_id: str) -> Path:
+        """Choose a compact sibling path without embedding a legacy long ID."""
+        identity = hashlib.sha256(item_id.encode("utf-8")).hexdigest()[:8]
+        while True:
+            path = self.items_root / f".{operation}-{identity}-{uuid.uuid4().hex[:12]}"
+            if not path.exists() and not path.is_symlink():
+                return path
 
     def import_file(self, source: Path, kind: str, title: str = "") -> dict:
         source = Path(source).expanduser().resolve()
@@ -1896,7 +1913,7 @@ class MediaLibrary(NamedBakeLibraryMixin):
         item_id = self._new_id(title)
         target_dir = self.items_root / item_id
         target_dir.mkdir(parents=True, exist_ok=False)
-        target_name = _safe_slug(source.stem, kind) + source.suffix.lower()
+        target_name = _managed_slug(source.stem, kind) + source.suffix.lower()
         target = target_dir / target_name
         try:
             shutil.copy2(source, target)
@@ -2122,7 +2139,7 @@ class MediaLibrary(NamedBakeLibraryMixin):
 
         target_dir = self.items_root / item_id
         target_dir.mkdir(parents=True, exist_ok=False)
-        target_name = _safe_slug(source.stem, kind) + source.suffix.lower()
+        target_name = _managed_slug(source.stem, kind) + source.suffix.lower()
         target = target_dir / target_name
         try:
             shutil.copy2(source, target)
@@ -2468,20 +2485,14 @@ class MediaLibrary(NamedBakeLibraryMixin):
         else:
             while True:
                 baked_id = self._new_id(
-                    f"{source_item.get('title', 'Scene')} baked"
+                    source_item.get("title", "Scene"), suffix="-baked"
                 )
                 target_dir = self.items_root / baked_id
                 if not target_dir.exists():
                     break
 
-        temporary_dir = (
-            self.items_root
-            / f".{baked_id}-bake-{uuid.uuid4().hex[:8]}"
-        )
-        backup_dir = (
-            self.items_root
-            / f".{baked_id}-bake-backup-{uuid.uuid4().hex[:8]}"
-        )
+        temporary_dir = self._new_staging_path("bake", baked_id)
+        backup_dir = self._new_staging_path("bake-backup", baked_id)
 
         old_source_record = copy.deepcopy(
             self._items[source_media_id]
@@ -3083,7 +3094,7 @@ class MediaLibrary(NamedBakeLibraryMixin):
             raise MediaLibraryError("Media item was not found")
         source = Path(source).expanduser().resolve()
         target_dir = self.items_root / item_id
-        temporary_dir = self.items_root / f".{item_id}-relink-{uuid.uuid4().hex[:8]}"
+        temporary_dir = self._new_staging_path("relink", item_id)
         try:
             if item["kind"] == "html":
                 if not source.is_file() or source.suffix.lower() not in HTML_EXTENSIONS:
@@ -3114,7 +3125,7 @@ class MediaLibrary(NamedBakeLibraryMixin):
                 if not source.is_file() or source.suffix.lower() not in allowed:
                     raise MediaLibraryError(f"Choose a supported {item['kind']} file")
                 temporary_dir.mkdir(parents=True, exist_ok=False)
-                target_name = _safe_slug(source.stem, item["kind"]) + source.suffix.lower()
+                target_name = _managed_slug(source.stem, item["kind"]) + source.suffix.lower()
                 temporary_target = temporary_dir / target_name
                 shutil.copy2(source, temporary_target)
                 replacement_source = {

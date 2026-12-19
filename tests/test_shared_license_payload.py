@@ -22,7 +22,14 @@ class SharedLicensePayloadTests(unittest.TestCase):
         self.assertIn((ROOT / 'examples/MATERIALS-PERMISSIONS.md',
                        Path('project_licenses/examples')), entries)
         self.assertEqual(len(names), len(set(names)))
-        self.assertEqual(len(names), 21)
+        for name in (
+            'CPython/LICENSE-3.12.10.txt',
+            'PyInstaller/COPYING-6.22.3.txt',
+            'QRCode/LICENSE-8.2.txt',
+            'InnoSetup/LICENSE-7.1.1.txt',
+        ):
+            self.assertIn('project_licenses/' + name, names)
+        self.assertEqual(len(names), 25)
 
     def test_exact_frozen_copy_and_rejected_alterations(self):
         entries = module.shared_license_data(ROOT)

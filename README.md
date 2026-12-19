@@ -6,9 +6,9 @@ output.
 
 ## Download Chi Rho Studio
 
-### [Download for Windows (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.1/CRS-portable-windows64-5d922fe22785820f13cb318ae202f9aae03333c8.zip)
+### [Download for Windows (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.2/Chi-Rho-Studio-0.16.0-b.2-Windows-x64.zip)
 
-**Version 0.16.0-b.1 -- Initial public beta -- 240 MB**
+**Version 0.16.0-b.2 -- Public Beta 2 -- 240 MB**
 
 See [Quick Start](help/QUICK_START.md) for download verification,
 installation and first launch.
@@ -37,24 +37,22 @@ See [Development and testing](docs/DEVELOPMENT.md) for build and test commands.
 - [Online Wiki](https://github.com/OSHGP/Chi-Rho-Studio-APP/wiki) for
   screenshots and worked examples.
 
-## Initial public beta
+## Public Beta 2
 
-Version **0.16.0-b.1**, channel **beta**. The Windows portable build was made
-on December 10, 2026. The [release page](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases)
-is the location for the portable application and its corresponding source.
-Keep these published SHA-256 values with the downloads.
+Version **0.16.0-b.2**, channel **beta**.
 
-Portable application, 240,110,635 bytes
+See the [Beta 2 release](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/tag/v0.16.0-b.2) for:
 
-    CRS-portable-windows64-5d922fe22785820f13cb318ae202f9aae03333c8.zip
-    SHA-256 78b842690d4c3a9b9dc7784c7cba26b6530c66b565035dd80913bea26e45e6a6
+- Windows x64 portable application.
+- Windows x64 installer.
+- Windows corresponding source.
+- Linux source.
 
-Corresponding source, 189,018,208 bytes
+The published `SHA256SUMS.txt` contains the checksums for the release downloads.
 
-    CRS-source-windows64-5d922fe22785820f13cb318ae202f9aae03333c8.zip
-    SHA-256 13b9a1816d2b6ed09eadbea882b34869ea285b31a114bd1f17ba5f09de8d73ce
+Linux standalone portable and installer packages remain deferred.
 
-Application source commit `5d922fe22785820f13cb318ae202f9aae03333c8`.
+Application source commit `2d1abd325b37b489b2bcfcd218668cf204ead45b`.
 CEF runtime source commit `6fb0e738f5084e202f84d84979ee45aafa7348a7`.
 
 ## Licenses, notices and source

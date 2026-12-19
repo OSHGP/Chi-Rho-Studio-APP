@@ -1,9 +1,9 @@
 # Background and Card image collections
 
-An image collection ZIP installs multiple still images into the existing
+An image collection package (`.chirho-bcc` or legacy `.zip`) installs multiple still images into the existing
 Backgrounds & Cards libraries. It can contain Backgrounds, Cards, or both.
 Use **Settings > Content Libraries > Backgrounds & Cards > Install Packages**.
-Individual images still use **Add Images**. HTML/CSS scene packages retain their
+Select the ZIP filter for legacy collection archives; the default filter shows CRS package extensions. Individual images still use **Add Images**. HTML/CSS scene packages retain their
 existing `.chirho-background` and `.chirho-card` formats.
 
 CRS displays each image's `title`. Generated filenames such as `001.png` are

@@ -3,6 +3,8 @@ import ast
 import os
 from pathlib import Path
 from unittest.mock import Mock
+from chi_rho_studio.operator_text import configure_compact_list
+from chi_rho_studio.control_reminders import set_control_reminder
 import unittest
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import Qt
@@ -22,6 +24,7 @@ class AudioEditor(QWidget):
         super().__init__()
         layout = QVBoxLayout(self)
         self.mute_check = QCheckBox('Mute')
+        self.mute_button = self.mute_check
         self.loop_check = QCheckBox('Loop')
         self.link_check = QCheckBox('Link volumes')
         self.output_volume_spin = QSpinBox()
@@ -34,7 +37,8 @@ source = Path(__file__).resolve().parents[1] / 'chi_rho_studio/main_window.py'
 tree = ast.parse(source.read_text(encoding='utf-8'))
 node = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_media_tab')
 ns = dict(globals(), _InfoGroupBox=InfoGroup, VideoAudioSettingsEditor=AudioEditor,
-          QTimer=Mock())
+          QTimer=Mock(), NamedBakeFrontPanel=lambda _owner: QWidget(),
+          HtmlViewChoice=lambda _owner: QWidget())
 exec(compile(ast.Module(body=[node], type_ignores=[]), str(source), 'exec'), ns)
 
 class MediaDividerTests(unittest.TestCase):

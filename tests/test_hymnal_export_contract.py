@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-import json
 import os
 import tempfile
 import zipfile
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from PySide6.QtWidgets import QApplication, QPlainTextEdit, QPushButton
+from PySide6.QtWidgets import QApplication, QDialog, QPlainTextEdit, QPushButton, QWidget
 
 from chi_rho_studio import main_window
 from chi_rho_studio.hymn_database import HymnDatabase
 from chi_rho_studio.i18n import TranslationManager
 from chi_rho_studio.import_results import ImportResultStatus
+from chi_rho_studio.package_help_markdown import PackageHelpText
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -440,8 +439,8 @@ def test_settings_action_contract() -> None:
     assert "Import Folder…" not in source
     assert "include_warnings=True" in source
     assert "self.hymn_database.import_hymnal_zip(" in source
-    assert "*.md *.txt *.xml *.zip" in source
-    assert "CRS Hymnal archives (*.zip)" in source
+    assert "*.md *.txt *.xml *.chirho-hymnal *.zip" in source
+    assert "CRS Hymnal archives (*.chirho-hymnal *.zip)" in source
     assert (
         "self.hymn_library_export_button.setEnabled("
         "bool(self._checked_settings_hymn_keys()))"
@@ -454,7 +453,7 @@ def test_settings_action_contract() -> None:
     )
 
 
-def test_import_failure_report_opens_bundled_example() -> None:
+def test_import_failure_report_displays_bundled_example() -> None:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication.instance() or QApplication([])
     example = ROOT / "examples" / "hymn_template.md"
@@ -466,12 +465,14 @@ def test_import_failure_report_opens_bundled_example() -> None:
         for locale in ("en-US", "ru-RU"):
             translator = TranslationManager(ROOT / "locales", locale)
             status = ImportResultStatus(translator)
-            settings = SimpleNamespace(
-                translator=translator,
-                hymn_library_status=status,
-                hymn_database=HymnDatabase(directory / f"hymns-{locale}.sqlite"),
-                _refresh_settings_hymn_results=Mock(),
-            )
+            class HymnImportOwner(QWidget):
+                _show_hymn_import_examples = main_window.SettingsDialog._show_hymn_import_examples
+
+            settings = HymnImportOwner()
+            settings.translator = translator
+            settings.hymn_library_status = status
+            settings.hymn_database = HymnDatabase(directory / f"hymns-{locale}.sqlite")
+            settings._refresh_settings_hymn_results = Mock()
             with patch.object(status, "show_details") as show_details:
                 main_window.SettingsDialog._settings_import_hymn_paths(settings, [invalid])
                 show_details.assert_called_once_with()
@@ -481,17 +482,36 @@ def test_import_failure_report_opens_bundled_example() -> None:
                 assert report.isReadOnly()
                 assert invalid.name in report.toPlainText()
                 assert dialog.width() <= 760 and dialog.height() <= 500
-                catalog = json.loads((ROOT / "locales" / f"{locale}.json").read_text(encoding="utf-8"))
-                label = catalog["hymns"]["view_example"]
+                label = translator.tr("hymns.view_example", "View Example")
                 button = next(button for button in dialog.findChildren(QPushButton)
                               if button.text() == label)
-                with patch.object(main_window.QDesktopServices, "openUrl") as open_url:
+                rendered = []
+
+                def examine(example_dialog):
+                    viewer = example_dialog.findChild(PackageHelpText)
+                    assert viewer is not None and viewer.isReadOnly()
+                    open_url.assert_not_called()
+                    folder_label = translator.tr("hymns.open_example_folder", "Open Example Folder")
+                    open_folder = next(
+                        button for button in example_dialog.findChildren(QPushButton)
+                        if button.text() == folder_label
+                    )
+                    open_folder.click()
+                    rendered.append(viewer.toPlainText())
+                    return QDialog.DialogCode.Rejected
+
+                with patch.object(QDialog, "exec", new=examine), \
+                        patch.object(main_window.QDesktopServices, "openUrl") as open_url:
                     button.click()
+                    assert len(rendered) == 1
+                    assert "Title: Example Hymn" in rendered[0]
+                    assert "# Verse 1" in rendered[0]
                     open_url.assert_called_once()
-                    assert Path(open_url.call_args.args[0].toLocalFile()) == example
+                    assert Path(open_url.call_args.args[0].toLocalFile()) == example.parent
             finally:
                 dialog.close()
                 status.close()
+                settings.deleteLater()
     app.processEvents()
 
 
@@ -505,7 +525,7 @@ def main() -> None:
     test_hand_authored_hymnal_minimum()
     test_hymnal_import_review_warnings()
     test_settings_action_contract()
-    test_import_failure_report_opens_bundled_example()
+    test_import_failure_report_displays_bundled_example()
     print("Hymnal export/import contract tests passed.")
 
 

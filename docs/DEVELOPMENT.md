@@ -63,3 +63,16 @@ builders have `--help` for their other arguments.
 The [source and replacement guide](../packaging/release_licenses/SOURCE_AND_REPLACEMENT.md)
 describes the source bundled with the portable release and the procedure for
 replacing its libraries.
+
+## Localization test data
+
+English is the only complete application locale bundled with public
+distributions. Optional language packs, including Russian, are distributed
+separately through DLC. Compatibility supplements remain in the application.
+
+The private development checkout retains a Russian catalog for Cyrillic
+translation and layout testing. The public source excludes this catalog.
+Tests that explicitly require Russian translations need a separately
+supplied compatible Russian catalog in a disposable test checkout.
+
+Keep the Russian test catalog out of public commits and release archives.

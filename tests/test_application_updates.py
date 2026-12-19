@@ -155,7 +155,7 @@ class UpdateHelpTests(BibleQueueFixture):
         self.assertEqual(
             [None if action.isSeparator() else action.text() for action in menu.actions()],
             ["Project Repository", "Additional Content", None, "Check for Updates…",
-             None, "Licenses & Notices", "About"],
+             None, "Licenses && Notices", "About"],
         )
         release_worker = Event()
         worker_started = Event()

@@ -3,9 +3,10 @@ from __future__ import annotations
 
 from PySide6.QtCore import QByteArray, QObject, QPointF, QTimer, Qt, QRectF
 from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap, QFont
-from PySide6.QtWidgets import QApplication, QStyledItemDelegate, QStyle, QStyleOptionViewItem
+from PySide6.QtWidgets import QApplication, QStyle, QStyleOptionViewItem
 
 from .settings_bake_status import BakeStatusRequest, SettingsBakeStatusWorker
+from .operator_text import CompactListDelegate, elide_item_option
 
 
 QUEUE_INDICATOR_SIZE = 14
@@ -133,11 +134,11 @@ def set_media_picker_missing_tooltip(item, message):
     item.setToolTip("\n".join(part for part in (message, tooltip) if part))
 
 
-class _MediaBakeIconDelegate(QStyledItemDelegate):
+class _MediaBakeIconDelegate(CompactListDelegate):
     """Paint warning independently of Qt's icon decoration geometry."""
 
     def __init__(self, parent, icon):
-        super().__init__(parent)
+        super().__init__(parent, full_tooltip=True)
         self.warning_icon = icon
         self.unbaked_icon = rebake_oven_icon(color="#d9534f")
 
@@ -145,14 +146,8 @@ class _MediaBakeIconDelegate(QStyledItemDelegate):
         visual = QStyleOptionViewItem(option)
         self.initStyleOption(visual, index)
         stale = bool(index.data(BAKE_WARNING_ROLE))
-        if stale:
-            # Keep the entire row selection background, but never draw text
-            # underneath the right-aligned warning icon.
-            room = 20
-            available = max(0, visual.rect.width() - room - 6)
-            visual.text = visual.fontMetrics.elidedText(
-                visual.text, Qt.TextElideMode.ElideRight, available
-            )
+        # Keep selection across the row; reserve room for the warning icon.
+        elide_item_option(visual, reserve=20 if stale else 0)
         style = option.widget.style() if option.widget else QApplication.style()
         style.drawControl(QStyle.ControlElement.CE_ItemViewItem, visual, painter, option.widget)
         if stale and not self.warning_icon.isNull():

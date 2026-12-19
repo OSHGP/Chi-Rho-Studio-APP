@@ -25,7 +25,7 @@ return its exit code. Use a terminal to see startup errors.
    `python` in place of `py -3` if you installed Python without the launcher.
 
    ```powershell
-   py -3 packaging/source_runtime.py install-windows-release 'C:\Downloads\CRS-portable-windows64-5d922fe22785820f13cb318ae202f9aae03333c8.zip'
+   py -3 packaging/source_runtime.py install-windows-release 'C:\Downloads\Chi-Rho-Studio-0.16.0-b.2-Windows-x64.zip'
    powershell -NoProfile -ExecutionPolicy Bypass -File .\cef_custom_html_runtime\stage-windows\prepare_windows_runtime.ps1
    .\run.bat
    ```
@@ -39,7 +39,7 @@ no elevation when you own the directory. Keep all files in the staged runtime
 together. The existing DLL policy omits `d3dcompiler_47.dll` and `dxil.dll` and
 retains the pinned Dawn `dxcompiler.dll`.
 
-The [release](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/tag/v0.16.0-b.1)
+The [release](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/tag/v0.16.0-b.2)
 carries the published SHA-256 list and corresponding source. The downloaded
 portable ZIP retains `THIRD_PARTY_NOTICES.md` and
 [SOURCE_AND_REPLACEMENT.md](../packaging/release_licenses/SOURCE_AND_REPLACEMENT.md).

@@ -11,6 +11,7 @@ from PySide6.QtGui import QTextDocument
 from PySide6.QtWidgets import QApplication, QLabel
 from chi_rho_studio.hymn_database import HymnDatabase
 from chi_rho_studio.text_safety import plain_text_tooltip
+from chi_rho_studio.operator_text import ElidingLabel
 
 ROOT = Path(__file__).resolve().parents[1]
 TREE = ast.parse((ROOT / 'chi_rho_studio/main_window.py').read_text())
@@ -59,16 +60,19 @@ class HymnTextTests(unittest.TestCase):
         method = next(n for n in MAIN.body if isinstance(n, ast.FunctionDef) and n.name == '_hymn_tab')
         start = next(i for i,n in enumerate(method.body) if isinstance(n,ast.Assign)
                      and any(isinstance(t,ast.Attribute) and t.attr=='hymn_details' for t in n.targets))
-        ns = dict(QLabel=QLabel, Qt=Qt,
+        ns = dict(QLabel=QLabel, ElidingLabel=ElidingLabel, Qt=Qt,
                   self=SimpleNamespace(i18n=SimpleNamespace(tr=lambda key, fallback: fallback)))
         # Execute the actual label construction/configuration up to layout insertion.
         exec(compile(ast.Module(body=method.body[start:start+3],type_ignores=[]), '<production hymn label>', 'exec'),ns)
         label = ns['self'].hymn_details
         label.setText('<span style="font-size:99pt">Title</span>')
         self.assertEqual(label.textFormat(), Qt.TextFormat.PlainText)
-        expected = QLabel(label.text()); expected.setTextFormat(Qt.TextFormat.PlainText);expected.setWordWrap(True)
-        self.assertEqual(label.sizeHint(), expected.sizeHint())
-        label.close(); expected.close()
+        self.assert_literal_tooltip('<span style="font-size:99pt">Title</span>', label.toolTip())
+        label.resize(500, 40)
+        label.show()
+        self.app.processEvents()
+        self.assertEqual(label.text(), '<span style="font-size:99pt">Title</span>')
+        label.close()
 
     def test_database_preserves_legitimate_and_markup_looking_lyrics(self):
         payload = '<script>alert(1)</script>\n<style>body{display:none}</style>\n![image](https://example.invalid/image)\n[click](javascript:alert(1))\nGrace & mercy < peace'

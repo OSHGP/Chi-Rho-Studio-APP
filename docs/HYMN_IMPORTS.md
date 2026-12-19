@@ -131,12 +131,13 @@ OpenSong remains a candidate for the same normalized external-import path.
 
 ## Exporting and importing a Hymnal
 
-**Export Hymnal…** exports an entire named Hymnal collection, independent of the current search, highlighted row, or checked Hymns. The selection dialog is populated from the Hymnal references stored in the library.
+**Export Hymnal…** exports an entire named Hymnal collection, independent of the current search, highlighted row, or checked Hymns. The selection dialog is populated from Hymnal references stored in the library. Long titles are shortened only on screen; hover to see the full title. Long suggested filenames are shortened with a stable suffix, while exported collection metadata retains the complete title.
 
-The result is a CRS Hymnal ZIP package:
+The result is a CRS Hymnal package (ZIP format). The default extension is
+`.chirho-hymnal`; choose the separate ZIP filter to save a legacy `.zip` package:
 
 ```text
-Revival Praises (1907).zip
+Revival Praises (1907).chirho-hymnal
 ├── hymnal.md
 └── hymns/
     ├── 0001.md
@@ -166,7 +167,7 @@ A minimally valid packaged Hymn has a non-empty `Title:`, a page/number field, a
 
 For convenience, import also accepts the common “ZIP the containing folder” layout, with one wrapper directory around `hymnal.md` and `hymns/`. Filenames and folder names remain organizational only; the page/number inside each Hymn file is authoritative.
 
-**Import Files…** also accepts CRS Hymnal `.zip` packages. Import uses the normal semantic Hymn identity pipeline:
+**Import Files…** also accepts CRS Hymnal `.chirho-hymnal` packages by default. Choose the ZIP filter for legacy `.zip` packages. Import uses the normal semantic Hymn identity pipeline:
 
 - an identical installed Hymn is reused and receives the imported Hymnal/Page reference;
 - a genuinely different Hymn is installed alongside it;

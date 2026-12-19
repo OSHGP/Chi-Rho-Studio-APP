@@ -301,7 +301,7 @@ for token in (
     "HTML_PACKAGE_EXTENSIONS",
     "library.import_html_package(",
     "library.relink_html(",
-    "HTML ZIP packages (*.zip)",
+    "HTML ZIP packages (*.chirho-html *.zip)",
 ):
     assert token in main_source
 

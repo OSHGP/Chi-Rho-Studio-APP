@@ -46,6 +46,7 @@ class WorkerTests(unittest.TestCase):
                     worker.stop()
                     if worker.sink is None: worker.sink=Sink()
                     worker.output=worker.sink;worker.active=True
+                    return True  # Match _AudioWorker.start() on success.
                 worker.start=start
                 port,token=worker.capture('html')
                 self.assertEqual(worker.endpoints[0].server.thread(),QThread.currentThread())

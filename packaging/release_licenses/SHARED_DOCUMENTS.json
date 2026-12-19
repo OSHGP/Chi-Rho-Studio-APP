@@ -3,7 +3,7 @@
   "documents": [
     {
       "path": "PROJECT_ACKNOWLEDGMENTS.md",
-      "sha256": "b80fd61b150f49d16f5fcac86c15cfc2a2f1a949887d8eb02821f8682dae7678"
+      "sha256": "c9f5efe3c22550b9211927e8f81a15d997ede7b976fd8b813bc16d7d8b21bddd"
     },
     {
       "path": "examples/MATERIALS-PERMISSIONS.md",
@@ -86,6 +86,22 @@
     {
       "path": "Qt/libjpeg-copyright.txt",
       "sha256": "e5b349c6a98d997a8d0f5fcfe5cc900b1f76bbc32743674c52a70981498748c0"
+    },
+    {
+      "path": "CPython/LICENSE-3.12.10.txt",
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf"
+    },
+    {
+      "path": "PyInstaller/COPYING-6.22.3.txt",
+      "sha256": "0598064c7d2718e38d7914a7d08343b2fa008e3bea9ebba2aa7a6ffa5900dd64"
+    },
+    {
+      "path": "QRCode/LICENSE-8.2.txt",
+      "sha256": "40dfb903c94ee3f789500131311186548ecba5cefd3557623d7700e2522ab994"
+    },
+    {
+      "path": "InnoSetup/LICENSE-7.1.1.txt",
+      "sha256": "2e5346868c2a18434489824e11d65c3031620f792fefc415d05f19cd441abf5c"
     }
   ]
 }

@@ -5,11 +5,13 @@ import time
 from pathlib import Path
 from PySide6.QtCore import QObject, QSettings, QProcessEnvironment, QTimer, Signal, Slot, QThread
 from threading import Event
-from .audio_ingress import AudioIngress
+from .audio_ingress import AudioIngress, CaptureRequest
 from PySide6.QtNetwork import QHostAddress, QTcpServer
 from PySide6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
 from PySide6.QtWidgets import QApplication
 from .audio_protocol import Parser, ProtocolError
+
+CAPTURE_STARTUP_TIMEOUT = 3.0
 
 
 def presentation_audio(state):
@@ -53,9 +55,15 @@ class _AudioWorker(QObject):
         self.timer = QTimer(self)
         self.timer.setInterval(5)
         self.timer.timeout.connect(self.drain)
-        self.devices = QMediaDevices(self)
-        self.devices.audioOutputsChanged.connect(self.device_changed)
-        self.device_changed()
+        try:
+            self.devices = QMediaDevices(self)
+            self.devices.audioOutputsChanged.connect(self.device_changed)
+            self.device_changed()
+        except Exception as error:
+            # A device discovery exception must not prevent mailbox processing
+            # (including capture cancellation and shutdown).
+            self._report_device_status("failed")
+            self.errorMessage.emit(f"Audio device initialization failed: {error}")
         self.timer.start()
         self.drain()
 
@@ -290,6 +298,7 @@ class CefPcmEndpoint(QObject):
         self.token = secrets.token_hex(16).encode("ascii")
         self.server = QTcpServer(self)
         if not self.server.listen(QHostAddress(QHostAddress.SpecialAddress.LocalHost), 0):
+            self.deleteLater()
             raise RuntimeError("Cannot open the Presentation PCM listener")
         self.server.newConnection.connect(self.accept)
 
@@ -370,6 +379,9 @@ class PresentationAudio(QObject):
         self.output_device_id = ""
         self.output_device_name = ""
         self.device_status = ""
+        # Listener errors are separate from device status and survive a later
+        # successful device enumeration. Restart is the supported retry.
+        self.capture_failed = False
         self._device_settings = None
         self.thread = QThread(self)
         self.thread.setObjectName(thread_name)
@@ -434,22 +446,37 @@ class PresentationAudio(QObject):
         self.ingress.submit(source, payload, gap)
 
     def capture(self, session, source):
-        # This handshake happens once before starting a helper, never per PCM
-        # buffer. Event.wait releases the GIL while the worker opens its server.
-        done, result = Event(), []
-        self.ingress.job(lambda worker: worker.capture(source), done, result)
-        if not done.wait(3):
-            raise RuntimeError("Presentation audio listener startup timed out")
-        if isinstance(result[0], Exception):
-            raise result[0]
-        port, token = result[0]
+        # CEF must not fall back to direct audio if the PCM handshake fails.
+        # This happens before starting its process, on the application thread.
+        session._pcm_capture = True
+        session.set_audio_muted(True)
+        session._pcm_capture_failed = True
+        session._pcm_endpoint_token = ""
         env = QProcessEnvironment.systemEnvironment()
+        env.remove("CRS_AUDIO_PORT")
+        env.remove("CRS_AUDIO_TOKEN")
+        request = CaptureRequest(source)
+        started = time.monotonic()
+        try:
+            self.ingress.job(request.run, Event(), [])
+            port, token = request.wait(CAPTURE_STARTUP_TIMEOUT)
+        except Exception as error:
+            session.process.setProcessEnvironment(env)
+            self.capture_failed = True
+            self.deviceStatusChanged.emit()
+            message = (
+                f"Audio listener unavailable for {source} after "
+                f"{time.monotonic() - started:.2f}s: {error}. "
+                "Affected browser audio is disabled; restart CRS to retry."
+            )
+            self.errorMessage.emit(message)
+            return False
         env.insert("CRS_AUDIO_PORT", str(port))
         env.insert("CRS_AUDIO_TOKEN", token)
         session.process.setProcessEnvironment(env)
-        session._pcm_capture = True
         session._pcm_endpoint_token = token
-        session.set_audio_muted(True)
+        session._pcm_capture_failed = False
+        return True
 
     def release_capture(self, session):
         token = getattr(session, "_pcm_endpoint_token", "")

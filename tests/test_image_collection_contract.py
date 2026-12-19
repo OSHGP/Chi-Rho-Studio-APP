@@ -53,6 +53,17 @@ class CollectionContract(unittest.TestCase):
         self.assertEqual(guest['content_source'], 'Chi Rho Studio DLC'); self.assertEqual(guest['license'], 'CC0')
         self.assertEqual(guest['source'], 'guest')
 
+    def test_named_collection_extension_uses_same_validation_as_zip(self):
+        legacy = self.archive()
+        named = legacy.with_suffix('.chirho-bcc')
+        named.write_bytes(legacy.read_bytes())
+        self.assertEqual(len(self.manager.install_image_collection(named)), 2)
+        self.assertEqual(self.manager.install_image_collection(legacy), [])
+        unsafe = self.archive(('../escape.png', b'private'))
+        named.write_bytes(unsafe.read_bytes())
+        with self.assertRaises(ValueError):
+            self.manager.install_image_collection(named)
+
     def test_invalid_batch_and_write_failure_leave_library_unchanged(self):
         for extra in [('../escape.png', b'private'), ('hidden.py', b'code')]:
             with self.assertRaises(ValueError): self.manager.install_image_collection(self.archive(extra))

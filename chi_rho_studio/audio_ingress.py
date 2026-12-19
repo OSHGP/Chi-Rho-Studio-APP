@@ -1,6 +1,6 @@
 """Bounded PCM mailbox. This module contains no Qt or UI objects."""
 from collections import deque
-from threading import Lock
+from threading import Event, Lock
 
 BUDGET = 48000 * 2 * 4 * 150 // 1000
 
@@ -85,3 +85,49 @@ class AudioIngress:
         with self.lock:
             self._clear()
             self.closed = True
+
+
+class CaptureRequest:
+    """One worker-owned endpoint, with an atomic result/timeout handoff.
+
+    A timed-out request never leaves a listener behind: queued work can be
+    skipped, and an in-flight creation is released on its owning thread.
+    """
+    def __init__(self, source):
+        self.source = source
+        self._lock = Lock()
+        self._done = Event()
+        self._cancelled = False
+        self._result = None
+        self._error = None
+
+    def run(self, worker):
+        with self._lock:
+            if self._cancelled:
+                return
+        try:
+            result = worker.capture(self.source)
+        except Exception as error:
+            with self._lock:
+                if not self._cancelled:
+                    self._error = error
+                    self._done.set()
+            return
+        with self._lock:
+            if not self._cancelled:
+                self._result = result
+                self._done.set()
+                return
+        # Creation raced with a timeout. The UI never received the token.
+        worker.release_capture(result[1])
+
+    def wait(self, timeout):
+        self._done.wait(timeout)
+        with self._lock:
+            # Resolve a deadline/completion race under the same lock as run().
+            if not self._done.is_set():
+                self._cancelled = True
+                raise TimeoutError("Presentation audio listener startup timed out")
+            if self._error is not None:
+                raise self._error
+            return self._result

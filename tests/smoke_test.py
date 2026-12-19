@@ -1427,7 +1427,7 @@ def test_background_card_library_settings_regression(project_root: Path) -> None
     assert 'self.translator.tr("settings.templates.install_packages", "Install Packages…")' in source
     assert 'self.translator.tr("settings.templates.open_packages_folder", "Open Packages Folder")' in source
     assert 'QFileDialog.getOpenFileNames(' in source
-    assert '*.chirho-background *.chirho-card *.zip' in source
+    assert '*.chirho-background *.chirho-card *.chirho-bcc *.zip' in source
     assert 'self.template_manager.install(' in source
     assert 'package_path,' in source
     assert 'component_id_override=component_id_override' in source

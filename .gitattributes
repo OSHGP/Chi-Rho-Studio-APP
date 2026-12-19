@@ -1,5 +1,9 @@
 # Preserve verbatim upstream license bytes on Windows and Linux.
 packaging/release_licenses/** -text
+# Preserve original upstream license whitespace.
+packaging/release_licenses/PyInstaller/COPYING-6.22.3.txt whitespace=-blank-at-eol
+packaging/release_licenses/QRCode/LICENSE-8.2.txt whitespace=-blank-at-eol
+packaging/release_licenses/InnoSetup/LICENSE-7.1.1.txt whitespace=cr-at-eol
 examples/MATERIALS-PERMISSIONS.md -text
 
 # Keep source launchers compatible with their command processors.
@@ -8,3 +12,9 @@ run.bat text eol=crlf
 
 # Exclude a development backlog from source archives if one exists in a local fork.
 TODO.md export-ignore
+
+# Preserve pinned installer source and artwork bytes.
+packaging/windows_installer/b2-r4/** -text
+
+# Exclude the development-only Russian testing catalog from exports.
+locales/ru-RU.json export-ignore
