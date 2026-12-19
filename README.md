@@ -6,9 +6,15 @@ output.
 
 ## Download Chi Rho Studio
 
-### [Download for Windows (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.2/Chi-Rho-Studio-0.16.0-b.2-Windows-x64.zip)
+**Version 0.16.0-b.2 — Public Beta 2**
 
-**Version 0.16.0-b.2 -- Public Beta 2 -- 240 MB**
+### [Download Windows Installer (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.2/Chi-Rho-Studio-0.16.0-b.2-Windows-x64-Setup.exe)
+
+Recommended for most Windows users — 173 MB.
+
+### [Download Windows Portable (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.2/Chi-Rho-Studio-0.16.0-b.2-Windows-x64.zip)
+
+For users who prefer to run CRS without installation — 240 MB.
 
 See [Quick Start](help/QUICK_START.md) for download verification,
 installation and first launch.
