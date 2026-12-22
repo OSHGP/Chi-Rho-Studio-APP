@@ -19,6 +19,7 @@ from windows_cef_payload import (
     SIDECAR, digest, file_hashes, record_hosted_check, stage_portable_runtime,
     verify_portable_runtime,
 )
+from windows_version_info import metadata, render_resource, verify_executable
 from windows_ucrt_filter import exclude_unused_ucrt
 from windows_vc_runtime_filter import exclude_bundled_vc_runtime
 
@@ -71,9 +72,13 @@ def build(root: Path, runtime: Path, work: Path, source_commit: str, manifest: d
     icon = root / "assets" / "chi_rho_studio_icon.ico"
     if not icon.is_file():
         raise ValueError(f"Application icon missing: {icon}")
+    version_info = metadata(root / "version.json")
+    version_resource = work / "windows-version-info.txt"
+    version_resource.write_text(render_resource(version_info), encoding="utf-8")
     cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
            "--onedir", "--console" if diagnostic_console else "--windowed",
            "--icon", str(icon), "--name", "ChiRhoStudio",
+           "--version-file", str(version_resource),
            "--contents-directory", "_internal", "--distpath", str(work / "dist"),
            "--workpath", str(work / "build"), "--specpath", str(work / "spec")]
     for name in DATA_DIRS:
@@ -106,6 +111,8 @@ def build(root: Path, runtime: Path, work: Path, source_commit: str, manifest: d
     package = work / "dist" / "ChiRhoStudio"
     if not (package / "ChiRhoStudio.exe").is_file():
         raise RuntimeError("PyInstaller did not produce the expected EXE")
+    verify_executable(package / "ChiRhoStudio.exe", version_info)
+    print("Verified embedded Windows application version resource", flush=True)
     for name in (*DATA_DIRS, *DATA_FILES):
         if not (package / "_internal" / name).exists():
             raise RuntimeError(f"Frozen resources missing: {name}")

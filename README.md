@@ -1,20 +1,34 @@
 # Chi Rho Studio
 
-Chi Rho Studio is a portable church presentation application for Scripture,
+Chi Rho Studio is a church presentation application for Scripture,
 hymns, Media, Service Plans, in-room presentations, and OBS Browser Source
 output.
 
 ## Download Chi Rho Studio
 
-**Version 0.16.0-b.2 — Public Beta 2**
+**Version 0.16.0-b.3 — Public Beta 3**
 
-### [Download Windows Installer (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.2/Chi-Rho-Studio-0.16.0-b.2-Windows-x64-Setup.exe)
+### [Download Windows Installer (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.3/Chi-Rho-Studio-0.16.0-b.3-Windows-x64-Setup.exe)
 
-Recommended for most Windows users — 173 MB.
+Recommended for regular church use.
 
-### [Download Windows Portable (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.2/Chi-Rho-Studio-0.16.0-b.2-Windows-x64.zip)
+#### Default Windows installation location
 
-For users who prefer to run CRS without installation — 240 MB.
+The installer places Chi Rho Studio in the current user's Local AppData folder.
+To open it, copy this path into the File Explorer address bar and press Enter.
+
+```text
+%LOCALAPPDATA%\Programs\Chi-Rho-Studio
+```
+
+Your workspace may be in the adjacent `workspace` folder or another location
+you chose in Quick Setup.
+
+### [Download Windows Trial (64-bit, limited use)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.3/Chi-Rho-Studio-0.16.0-b.3-Windows-x64-Trial.zip)
+
+The standalone trial is intended for short-term evaluation without installation.
+It contains the same free application, with no expiration or feature restrictions.
+Windows folder protection and reduced performance may affect standalone use.
 
 See [Quick Start](help/QUICK_START.md) for download verification,
 installation and first launch.
@@ -43,14 +57,14 @@ See [Development and testing](docs/DEVELOPMENT.md) for build and test commands.
 - [Online Wiki](https://github.com/OSHGP/Chi-Rho-Studio-APP/wiki) for
   screenshots and worked examples.
 
-## Public Beta 2
+## Public Beta 3
 
-Version **0.16.0-b.2**, channel **beta**.
+Version **0.16.0-b.3**, channel **beta**.
 
-See the [Beta 2 release](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/tag/v0.16.0-b.2) for:
+See the [Beta 3 release](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/tag/v0.16.0-b.3) for:
 
-- Windows x64 portable application.
-- Windows x64 installer.
+- Windows x64 installer (recommended).
+- Windows x64 standalone trial (limited use).
 - Windows corresponding source.
 - Linux source.
 
@@ -58,7 +72,7 @@ The published `SHA256SUMS.txt` contains the checksums for the release downloads.
 
 Linux standalone portable and installer packages remain deferred.
 
-Application source commit `2d1abd325b37b489b2bcfcd218668cf204ead45b`.
+Application source commit `7f05f405342ced8666d27457614ae40ba764f951`.
 CEF runtime source commit `6fb0e738f5084e202f84d84979ee45aafa7348a7`.
 
 ## Licenses, notices and source

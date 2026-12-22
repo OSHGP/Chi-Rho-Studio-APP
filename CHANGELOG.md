@@ -2,6 +2,30 @@
 
 [Contents](help/README.md)
 
+## 0.16.0-b.3
+
+Third public beta, focused on Windows application identification and installation.
+
+- Embed Windows company, product, file version and copyright information in
+  the application executable.
+- Identify the application as a prerelease in its Windows version resource.
+- Verify the embedded application metadata during the Windows build.
+- Include matching version and copyright information in the installer.
+- Reopen Quick Setup after interactive upgrades and repairs, allowing the
+  operator to confirm or select a workspace without discarding existing data.
+- Document the default Windows installation location in the README and Quick Start.
+
+### Distribution
+
+The Windows installer is recommended for regular church use. The standalone
+Windows ZIP is available as a limited-use trial for evaluation without installation.
+Both contain the same free application, with no expiration or feature restrictions.
+The Windows binaries remain unsigned.
+
+See the [Beta 3 release](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/tag/v0.16.0-b.3)
+for downloads and checksums. Windows corresponding source and Linux source
+remain available. Linux standalone portable and installer packages remain deferred.
+
 ## 0.16.0-b.2
 
 Second public beta, incorporating early operator feedback.

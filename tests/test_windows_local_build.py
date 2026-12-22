@@ -151,6 +151,10 @@ class LocalWindowsBuildTests(unittest.TestCase):
             (self.source / name).mkdir(parents=True)
         for name in (*exe.DATA_FILES, "assets/chi_rho_studio_icon.ico"):
             write(self.source, name, b"fixture")
+        version_file = write(self.source, "version.json", json.dumps({
+            "name": "Chi Rho Studio", "version": "0.16.0-b.3",
+            "channel": "beta", "build_date": "2026-12-22",
+        }).encode("utf-8"))
         english = write(self.source, "locales/en-US.json", b"English interface")
         russian = write(self.source, "locales/ru-RU.json", b"Russian interface")
         supplemental = write(self.source, "locales/README.md", b"Locale notes")
@@ -163,8 +167,15 @@ class LocalWindowsBuildTests(unittest.TestCase):
         work = self.work / "build"
         package = work / "dist/ChiRhoStudio"
 
-        def run(command, **_kwargs):
+        readbacks = []
+
+        def run(command, **kwargs):
             if command[1:3] == ["-m", "PyInstaller"]:
+                resource_path = Path(command[command.index("--version-file") + 1])
+                self.assertEqual(resource_path.parent, work)
+                generated = resource_path.read_text(encoding="utf-8")
+                self.assertIn("filevers=(0, 16, 0, 3)", generated)
+                self.assertIn("StringStruct('ProductVersion', '0.16.0-b.3')", generated)
                 write(package, "ChiRhoStudio.exe", b"fixture EXE")
                 for flag, argument in zip(command, command[1:]):
                     if flag == "--add-data":
@@ -172,8 +183,28 @@ class LocalWindowsBuildTests(unittest.TestCase):
                         if destination in exe.DATA_DIRS:
                             shutil.copytree(source, package / "_internal" / destination)
                 for name in exe.DATA_FILES:
-                    write(package / "_internal", name, b"fixture")
+                    write(package / "_internal", name, (self.source / name).read_bytes())
                 write(package / "_internal/project_licenses", index.name, index.read_bytes())
+            elif command[0] == "powershell" and "-EncodedCommand" in command:
+                target = Path(kwargs["env"]["CRS_VERSION_CHECK_EXE"])
+                self.assertEqual(target, (package / "ChiRhoStudio.exe").resolve())
+                self.assertTrue(target.is_file())
+                readbacks.append(target)
+                embedded = {
+                    "CompanyName": "OSHGP",
+                    "FileDescription": "Chi Rho Studio",
+                    "FileVersion": "0.16.0-b.3",
+                    "InternalName": "ChiRhoStudio",
+                    "LegalCopyright": "Copyright (c) 2026 OSHGP and contributors",
+                    "OriginalFilename": "ChiRhoStudio.exe",
+                    "ProductName": "Chi Rho Studio",
+                    "ProductVersion": "0.16.0-b.3",
+                    "Comments": "Original CRS application source: MPL 2.0. See licenses and notices.",
+                    "FileVersionRaw": "0.16.0.3",
+                    "ProductVersionRaw": "0.16.0.3",
+                    "IsPreRelease": True,
+                }
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(embedded))
             return subprocess.CompletedProcess(command, 0, stdout="")
 
         def stage_runtime(runtime, stage, _manifest):
@@ -204,6 +235,8 @@ class LocalWindowsBuildTests(unittest.TestCase):
             self.assertEqual(collector.call_args.kwargs.get("license_root"),
                              self.source / "packaging" / "release_licenses")
 
+        self.assertEqual(readbacks, [(package / "ChiRhoStudio.exe").resolve()])
+        self.assertEqual((package / "_internal/version.json").read_bytes(), version_file.read_bytes())
         app = json.loads((package / "package-manifest.json").read_text(encoding="utf-8"))
         excluded = "_internal/locales/ru-RU.json"
         self.assertFalse((package / excluded).exists())
