@@ -6,7 +6,8 @@ output.
 
 ## Download Chi Rho Studio
 
-**Version 0.16.0-b.3 — Public Beta 3**
+**Windows:** Public Beta 3 (0.16.0-b.3)  
+**Linux:** Public Beta 2 (0.16.0-b.2)
 
 ### [Download Windows Installer (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/download/v0.16.0-b.3/Chi-Rho-Studio-0.16.0-b.3-Windows-x64-Setup.exe)
 
@@ -41,6 +42,11 @@ or newer, must be installed.
 - [Download Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vc14/vc_redist.x64.exe)
 - [Microsoft Redistributable information](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 
+### [Download Linux Source (64-bit)](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/tag/v0.16.0-b.2)
+
+Beta 3 is a Windows-specific release. Linux users should continue using the
+Beta 2 source release until Beta 4 becomes available.
+
 ## Run from source
 
 Use [Source setup](docs/SOURCE_SETUP.md) for Linux and Windows x64
@@ -57,7 +63,7 @@ See [Development and testing](docs/DEVELOPMENT.md) for build and test commands.
 - [Online Wiki](https://github.com/OSHGP/Chi-Rho-Studio-APP/wiki) for
   screenshots and worked examples.
 
-## Public Beta 3
+## Windows Public Beta 3
 
 Version **0.16.0-b.3**, channel **beta**.
 
@@ -66,7 +72,6 @@ See the [Beta 3 release](https://github.com/OSHGP/Chi-Rho-Studio-APP/releases/ta
 - Windows x64 installer (recommended).
 - Windows x64 standalone trial (limited use).
 - Windows corresponding source.
-- Linux source.
 
 The published `SHA256SUMS.txt` contains the checksums for the release downloads.
 
